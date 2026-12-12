@@ -14,7 +14,7 @@ The game uses a relative URL for score requests. Each host has its own competiti
 
 Use Node.js 24 or newer and a signed-in [Wrangler CLI](https://developers.cloudflare.com/workers/wrangler/). Pick your own Pages project name. Replace `my-surf-club` below with that name.
 
-1. In [pages/wrangler.jsonc](../pages/wrangler.jsonc), set `name` to your Pages project. Change the share image URL in [src/page.html](../src/page.html) to your own public `/share.png`.
+1. In [pages/wrangler.jsonc](../pages/wrangler.jsonc), set `name` to your Pages project. In [src/page.html](../src/page.html), replace every occurrence of `https://wave-rush.pages.dev/` with your own HTTPS site URL, including its trailing slash. This updates the canonical URL and the preview image for Open Graph and X.
 2. Choose a Worker name in [wrangler.jsonc](../wrangler.jsonc). Use the same name as the `SURF` service target in the Pages config. Keep the Worker private. The [Pages Function](../pages/functions/api/%5B%5Broute%5D%5D.js) forwards score requests over a [service binding](https://developers.cloudflare.com/pages/functions/bindings/#service-bindings).
 3. From the project root, build the game, test it and deploy the score service before the client.
 

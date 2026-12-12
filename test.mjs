@@ -35,6 +35,27 @@ test('The highest jump clears the HUD and the lowest trough clears the thumb con
   }
 });
 
+test('Social previews point to the shipped PNG without running the game',()=>{
+  const head=readFileSync('dist/index.html','utf8').split('<style>',1)[0];
+  const tags=Object.fromEntries([...head.matchAll(/<meta (?:property|name)="([^"]+)" content="([^"]+)">/g)]
+    .map(([,key,value])=>[key,value]));
+  assert.equal(tags['og:type'],'website');
+  const url=new URL(tags['og:url']);
+  assert.equal(url.protocol,'https:');
+  assert.ok(head.includes(`<link rel="canonical" href="${url.href}">`));
+  assert.equal(tags['og:image'],new URL('share.png',url).href);
+  assert.equal(tags['og:image:type'],'image/png');
+  const png=readFileSync('dist/share.png');
+  assert.equal(png.subarray(0,8).toString('hex'),'89504e470d0a1a0a');
+  assert.equal(Number(tags['og:image:width']),png.readUInt32BE(16));
+  assert.equal(Number(tags['og:image:height']),png.readUInt32BE(20));
+  assert.equal(tags['twitter:card'],'summary_large_image');
+  for(const key of ['title','description','image','image:alt']){
+    assert.ok(tags['og:'+key]);
+    assert.equal(tags['twitter:'+key],tags['og:'+key]);
+  }
+});
+
 test('Offline and hosted builds include the license, artwork and complete announcer pack',()=>{
   const offline=readFileSync('index.html','utf8');
   const license=readFileSync('LICENSE','utf8');

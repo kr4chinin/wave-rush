@@ -19,6 +19,7 @@ const output=licensedPage.replace('/* STYLE */',()=>source('style.css')).replace
 writeFileSync('index.html',output);
 mkdirSync('dist',{recursive:true});
 copyFileSync('assets/share.png','dist/share.png');
+writeFileSync('dist/robots.txt','User-agent: *\nAllow: /\n');
 writeFileSync('dist/index.html',output.replace('<head>','<head><meta name="wave-board" content="/api/scores">'));
 writeFileSync('dist/_headers','/*\n  Referrer-Policy: no-referrer\n  X-Content-Type-Options: nosniff\n  Cache-Control: no-cache\n');
 console.log('index.html',Buffer.byteLength(output),'bytes');
