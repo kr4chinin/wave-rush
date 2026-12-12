@@ -46,7 +46,7 @@ The live game uses a random browser-local rider ID. Switching browsers or cleari
 | [Physics](src/physics.js) | Wave geometry, momentum, jumps, collisions and scoring at 120 steps per second |
 | [Game](src/game.js), [page](src/page.html), [styles](src/style.css) | Touch and keyboard input, Surf School and menus |
 | [Phone layout](src/layout.js) | Safe areas, playfield and touch control spacing |
-| [Scenery](src/scenery.js), [pixels](src/pixels.js), [art](art/README.md) | Canvas scenes, sprites, lettering, original images and generation prompts |
+| [Scenery](src/scenery.js), [reefs](src/reef.js), [pixels](src/pixels.js), [art](art/README.md) | Canvas scenes, basalt formations, sprites, lettering, original images and generation prompts |
 | [Audio](src/audio.js), [announcer](tools/voices.py) | Synthesized music, sound effects and ten English calls |
 | [Client](src/board.js), [leaderboard](leaderboard.mjs) | Sync, ranking, replay verification and ghost playback |
 | [Local server](server.mjs), [Worker](worker.mjs), [Pages](pages/) | SQLite and Cloudflare hosts for the same scoring logic |

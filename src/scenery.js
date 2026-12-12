@@ -225,24 +225,6 @@ function ocean(run,t){
     dot(g,v<.3?'#f2fff6':v<.58?'#29d7ee':'#0a72d6',x,y,(.5+w*w*12)*px,px*(.67+p));
   }
 }
-function drawRock(x,y,height,t){
-  const scale=height/26;
-  g.save();g.translate(round(x),round(y));g.scale(Math.min(1,unit*.32/height),1);
-  const poly=(color,points)=>{
-    g.fillStyle=color;g.beginPath();points.forEach(([a,b])=>g.lineTo(round(a*scale),round(b*scale)));g.closePath();g.fill();
-  };
-  poly(ink,[[-19,3],[-17,-9],[-13,-11],[-11,-8],[-8,-19],[0,-27],[4,-27],[9,-16],[10,-9],[13,-13],[16,-12],[20,3]]);
-  poly('#294767',[[-15,-2],[-6,-17],[2,-25],[5,-20],[7,-2]]);
-  poly('#60829a',[[-8,-12],[-6,-18],[2,-25],[0,-16],[-3,-16],[-6,-8]]);
-  poly('#122e47',[[-9,0],[-3,-10],[2,-8],[2,-20],[8,-5],[15,-10],[17,2]]);
-  poly('#b5dde0',[[-8,-13],[-6,-18],[2,-25],[-1,-19],[-3,-19]]);
-  poly('#648b94',[[-16,-6],[-13,-10],[-10,-5],[-13,-6],[-16,0]]);
-  for(let i=0;i<31;i++){
-    const {u,v,w}=pools[i];
-    dot(g,i%2?'#a6ffff':'#fffcef',height*(u-.5)*1.83,height*(v*.093-.12+sin(t*6+w*11)*.035),px*(1+4*v),px*2);
-  }
-  g.restore();
-}
 function rollingCrest(run,t){
   const w=crestLayer.width,h=crestLayer.height;
   const x=Math.min(0,round(playerX-w*.48-board*.37+px*2*sin(t*2.48)));
@@ -277,6 +259,7 @@ function dusk(t){
   g.globalAlpha=1;
 }
 const cues=Object.fromEntries(['RELEASE','CARVING','DIVE','HOLD'].map(k=>[k,typeSprite(k,k==='RELEASE'?gold:paper,true,true)]));
+const smashPoints=typeSprite('+40',gold,true,true);
 function waveMarkers(run,t){
   const nearest=FIRST+Math.max(0,Math.ceil((run.x-.23-FIRST)/PERIOD))*PERIOD;
   for(let c=nearest;c<run.x+(W-playerX)/unit+.2;c+=PERIOD){
@@ -308,7 +291,7 @@ function runArt(run,t){
   for(const o of run.items){
     const ox=playerX+(o.x-run.x)*unit,oy=surfY(o.y+(o.bob||0));
     if(ox>W+board||ox<-board||o.gone)continue;
-    if(o.type==='rock')drawRock(ox,oy,o.h*field,t);
+    if(o.type==='rock')drawReef(o,ox,t);
     if(o.type==='ring')drawRing(ox,oy,run.fast,t);
     if(o.type==='fish'){
       const fw=Math.min(board*.77,field*.11,unit*.45);
@@ -320,6 +303,7 @@ function runArt(run,t){
       if(s>.68)glint(ox-cw*.31,oy-cw*.36,px*2);
     }
   }
+  drawImpact(run);
   if(!run.ended)waveMarkers(run,t);
   if(run.fast&&!reduced){
     for(let j=0;j<28;j++){

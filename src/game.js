@@ -206,7 +206,14 @@ function fx(event,o){
     if(run.flips%3===1&&!run.turbo)sound.speak(run.flips===1?'flip':'cool');
     toast('FLIP +'+(25*run.multiplier),mint);
   }
-  if(event==='smash')burst(x,y,[paper,'#44bbfb',gold],40);
+  if(event==='smash'){
+    if(o.type==='rock'){
+      shatterReef(run,o);
+      sound.splash(.22,.12,3000);
+      sound.splash(.19,.32,650,.06);
+    }
+    burst(x,y,[paper,'#44bbfb',gold],40);
+  }
   if(event==='break'){sound.splash(.14,.24,540);toast('COMBO LOST',paper,.75)}
   if(event==='hit'){
     shake=.22;burst(rx,run.y,[paper,'#ff5736','#c7fffb'],43);

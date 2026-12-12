@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import {once} from 'node:events';
 import {Run} from './src/physics.js';
 import {phoneLayout} from './src/layout.js';
+import {reefPixels} from './src/reef.js';
 import {openBoard,verifyRide} from './server.mjs';
 
 const portraits=[
@@ -87,6 +88,41 @@ function simulate(actions=[],seconds=35){
   }
   return {ride,events,post:{rules:2,name:'Kai',inputs,ticks:ride.tick,score:ride.score}};
 }
+test('All reef silhouettes reach the collision height and continue below the water',()=>{
+  const ride=new Run();
+  ride.x=140;
+  ride.spawn();
+  const heights=new Set(ride.items.filter(item=>item.type==='rock').map(item=>item.h));
+  assert.equal(heights.size,4);
+  for(const height of heights){
+    const outlines=new Set();
+    for(let variant=0;variant<3;variant++){
+      const {grid,rows}=reefPixels(height,variant);
+      assert.ok(grid.every(row=>row.length===36));
+      assert.ok(grid[0].slice(14,22).includes('#'));
+      assert.ok(grid.length>=rows+12);
+      const outline=grid[0].map((_,x)=>grid.findIndex(row=>row[x]!==' '));
+      outlines.add(outline.join(','));
+      for(const [x,top] of outline.entries()){
+        if(top<0)continue;
+        assert.ok(grid.slice(top).every(row=>row[x]!==' '),'gap below the ledge at '+x);
+      }
+    }
+    assert.equal(outlines.size,3);
+  }
+});
+test('A turbo impact awards the displayed 40 points once and preserves all hearts',()=>{
+  const events=[];
+  const ride=new Run((event,item)=>events.push([event,item]));
+  const rock=ride.items.find(item=>item.type==='rock');
+  ride.turbo=1;
+  ride.collide(rock);
+  ride.collide(rock);
+  assert.deepEqual(events,[['smash',rock]]);
+  assert.equal(ride.score,40);
+  assert.equal(ride.lives,3);
+  assert.equal(rock.gone,true);
+});
 test('An idle rider loses three hearts without charging turbo',()=>{
   const {events,ride}=simulate();
   assert.equal(ride.lives,0);
