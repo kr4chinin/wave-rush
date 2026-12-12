@@ -5,7 +5,35 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {once} from 'node:events';
 import {Run} from './src/physics.js';
+import {phoneLayout} from './src/layout.js';
 import {openBoard,verifyRide} from './server.mjs';
+
+const portraits=[
+  [320,480,0,0],[320,568,0,0],[360,640,0,0],[375,600,44,34],
+  [390,744,0,0],[393,852,59,34],[430,932,59,34],[768,1024,24,20]
+];
+test('Portrait controls reserve space for the title, rider and home indicator',()=>{
+  for(const [w,h,top,bottom] of portraits){
+    const m=phoneLayout(w,h,top,bottom);
+    const firstButton=h-m.foot-m.play-m.gap-m.ranks;
+    assert.ok(m.top>=top+8&&m.box>=48);
+    assert.ok(m.logoY-.268*m.logoWidth>m.top+m.box+10);
+    assert.ok(m.logoY+.268*m.logoWidth<m.heroY-.72*m.heroWidth);
+    assert.ok(m.heroY+.09*m.heroWidth<firstButton-10);
+    assert.ok(m.gap>=12&&m.play>=58&&m.ranks>=60);
+    assert.ok(m.foot>bottom&&m.padBottom>bottom&&m.padHeight>=60);
+  }
+});
+test('The highest jump clears the HUD and the lowest trough clears the thumb control',()=>{
+  for(const [w,h,top,bottom] of portraits){
+    const m=phoneLayout(w,h,top,bottom);
+    const board=Math.min(w*.215,h*.123,m.field*.19);
+    const head=m.baseline-(.722-.182)*m.field-board*.72;
+    const trough=m.baseline+(.82-.722)*m.field;
+    assert.ok(head>m.top+m.box+78, 'HUD at '+w+' × '+h);
+    assert.ok(trough+48<=h-m.padBottom-m.padHeight,'Controls at '+w+' × '+h);
+  }
+});
 
 test('Offline and hosted builds include the license, artwork and complete announcer pack',()=>{
   const offline=readFileSync('index.html','utf8');

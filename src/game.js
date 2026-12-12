@@ -28,7 +28,7 @@ function startLesson(){
   for(let i=0;i<76;i++)run.update();
   run.score=0;run.charge=0;
   control=null;notice=0;particles=[];rivals=[];
-  screen('play');teach(0);
+  teach(0);screen('play');
 }
 function lessonInput(action){
   if(action===2){startLesson();return}
@@ -73,7 +73,21 @@ function setAudioIcon(){
   icon($('sound').firstElementChild,sound.enabled?'on':'off');
   $('sound').setAttribute('aria-label',sound.enabled?'Mute':'Unmute');
 }
+function updatePad(){
+  if(!narrow||lesson)return;
+  const pad=$('ridePad');
+  const text=run.ready?'Release!':run.down?(run.held?'Carving':'Hold to carve'):
+    run.held&&run.time-run.startPress>=AIR_TAP?'Diving':run.stunt?'Hold to dive':'Tap to flip';
+  pad.classList.toggle('pressed',run.held);
+  if(pad.getAttribute('aria-label')===text&&$('padLabel').firstChild)return;
+  pad.setAttribute('aria-label',text);
+  pad.classList.toggle('launch',run.ready);
+  $('padIcon').hidden=text.length>9;
+  icon($('padIcon'),run.ready?'bolt':run.down?'wave':run.held||run.stunt?'tap':'flip');
+  label($('padLabel'),text.toUpperCase(),run.ready?ink:paper,true);
+}
 function updateHUD(){
+  updatePad();
   const knots=run.knots;
   if($('speed').dataset.knots!==String(knots)||$('factor').textContent!==run.multiplier+'×'){
     $('speed').dataset.knots=knots;
@@ -119,6 +133,7 @@ function screen(next){
   for(const key of ['start','title','records'])$(key).hidden=!backdrop;
   $('stats').hidden=$('charge').hidden=backdrop;
   $('speed').hidden=mode!=='play';
+  $('ridePad').hidden=mode!=='play'||!!lesson;
   $('coach').hidden=!lesson||mode!=='play';
   $('shade').hidden=!dialog;
   $('notice').hidden=mode!=='play'||notice<=0;
@@ -128,6 +143,8 @@ function screen(next){
   document.querySelector('header').inert=dialog;
   if(backdrop){label($('best'),profile.score,gold,true);renderLeader()}
   if(dialog){
+    fitDialog();
+    $('shade').scrollTop=0;
     $('results').hidden=!over;
     $('standings').hidden=!boardOpen;
     $('rules').hidden=over||boardOpen;
@@ -137,6 +154,7 @@ function screen(next){
     label($('nextLabel'),action,ink,true);
     $('next').setAttribute('aria-label',action);
     if(boardOpen||over){
+      setEditing(false);
       $(over?'editAfter':'editBoard').append($('riderForm'));
       $('riderName').value=profile.name;
       $('shareCopy').hidden=true;
@@ -236,7 +254,21 @@ $('options').onclick=()=>{
 $('viewBoard').onclick=$('record').onclick=$('leaderboard').onclick=()=>{
   fromBoard=mode;sound.unlock();sound.fx('button');screen('board');
 };
-$('riderForm').onsubmit=e=>{e.preventDefault();editRider()};
+function setEditing(editing){
+  $('editAfter').hidden=!editing;
+  $('editName').setAttribute('aria-expanded',String(editing));
+  $('editName').textContent=editing?'Cancel':'Edit';
+  $('editName').setAttribute('aria-label',editing?'Cancel edit':'Edit rider name');
+  if(editing){
+    $('riderName').value=profile.name;
+    $('riderName').focus();$('riderName').select();
+  }
+}
+$('editName').onclick=()=>setEditing($('editAfter').hidden);
+$('riderForm').onsubmit=e=>{
+  e.preventDefault();
+  if(editRider()&&mode==='over')setEditing(false);
+};
 $('ghostChoice').hidden=!endpoint;
 $('ghostEnabled').checked=store.get('ghost')==='1';
 $('ghostEnabled').onchange=()=>{store.set('ghost',$('ghostEnabled').checked?'1':'0');loadGhost()};
@@ -249,10 +281,19 @@ function fitDialog(){
   if(!viewport)return;
   $('shade').style.setProperty('--view-height',viewport.height+'px');
   $('shade').style.setProperty('--view-top',viewport.offsetTop+'px');
+  if(document.activeElement===$('riderName')){
+    requestAnimationFrame(()=>{
+      if(document.activeElement===$('riderName'))$('riderForm').scrollIntoView({block:'nearest'});
+    });
+  }
 }
 window.visualViewport?.addEventListener('resize',fitDialog);
 window.visualViewport?.addEventListener('scroll',fitDialog);
 $('play').onclick=$('next').onclick=advance;
+$('ridePad').onclick=e=>{
+  // Assistive clicks can arrive without a preceding pointer or key event.
+  if(e.detail===0&&mode==='play'&&!lesson&&control===null){input(0);input(1)}
+};
 function goHome(){
   lesson=null;run=null;screen('menu');sound.unlock();sound.fx('button');
 }
@@ -265,7 +306,7 @@ window.addEventListener('keydown',e=>{
   if(e.metaKey||e.ctrlKey||e.altKey||mode==='loading')return;
   if(e.key==='Enter'&&e.target.closest('a'))return;
   if(e.target.matches('input')){
-    if(e.code==='Escape')e.target.blur();
+    if(e.code==='Escape'){e.target.blur();if(mode==='over')setEditing(false)}
     return;
   }
   if(e.repeat){if(keys.includes(e.code))e.preventDefault();return}
@@ -285,7 +326,7 @@ window.addEventListener('keyup',e=>{
   if(control===e.code){control=null;input(1)}
 });
 $('game').addEventListener('pointerdown',e=>{
-  if(!e.isPrimary||e.button!==0||e.target.closest('button,#shade')||control!==null)return;
+  if(!e.isPrimary||e.button!==0||e.target.closest('button:not(#ridePad),#shade')||control!==null)return;
   if(mode!=='menu'&&mode!=='play')return;
   e.preventDefault();
   if(mode==='menu'){
@@ -362,7 +403,8 @@ Promise.all(Object.entries(artwork).map(([name,url])=>new Promise((resolve,rejec
 }))).then(()=>{
   setAudioIcon();resizeScene();screen('menu');menuArt(0);
   if(endpoint)syncBoard();
-  window.addEventListener('resize',resizeScene);
+  if(window.ResizeObserver)new ResizeObserver(resizeScene).observe($('game'));
+  else window.addEventListener('resize',resizeScene);
   $('game').classList.add('ready');requestAnimationFrame(frame);
 }).catch(()=>{
   document.body.textContent='Could not load Wave Rush. Reopen the game in your browser.';

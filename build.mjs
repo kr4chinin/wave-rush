@@ -8,8 +8,8 @@ function encode(folder,ext,mime,names) {
 }
 const art=encode('assets','webp','image/webp','ocean surfer wave');
 const clips=encode('audio','mp3','audio/mpeg','start turbo flip over best ouch again cool crest clean');
-const scripts=['pixels','audio','physics','scenery','board','game']
-  .map(name=>source(name+'.js').replace('export class Run','class Run')).join('\n');
+const scripts=['pixels','audio','physics','layout','scenery','board','game']
+  .map(name=>source(name+'.js').replace(/^export (?=class |function )/gm,'')).join('\n');
 const js = "'use strict';\nconst artwork="+JSON.stringify(art)+", clips="+JSON.stringify(clips)+";\n"+scripts;
 new Function(js);
 const licensedPage=source('page.html').replace('<!-- LICENSE -->',()=>`<!--

@@ -25,6 +25,7 @@ Open [localhost:8787](http://localhost:8787). Scores persist in `data/scores.db`
 ## Ride the wave
 
 - On the first ride, Surf School pauses at the crest, then again in midair. Follow the three prompts or skip straight to the game. Practice moves do not count toward the leaderboard. Select **?** on the home screen to review the controls anytime.
+- In portrait mode, use the large button next to the speed gauge or touch anywhere on the water. The button turns gold when it’s time to release and changes to **Tap to flip** in the air.
 - Tap, click or press Space to jump. Tap again in the air to flip. Clear a hazard and land to earn 25 points.
 - Hold to carve. Riding down the wave builds speed. Release at the gold crest for a higher launch and 30 points times your combo, up to five times. Landing against the slope breaks your combo.
 - Hold in midair to dive onto the downhill face for 20 points and a speed boost.
@@ -34,7 +35,7 @@ Open [localhost:8787](http://localhost:8787). Scores persist in `data/scores.db`
 
 ## Challenge friends
 
-Share the [play link](https://wave-rush.pages.dev/). Choose a nickname under **Leaderboard** or after your ride. You can rename your rider without losing your best. The next target appears during the ride, and **Race the #1 ghost** plays back the leader’s path. Use **Share** after a wipeout to send a challenge.
+Share the [play link](https://wave-rush.pages.dev/). Choose a nickname under **Leaderboard** or tap **Edit** after your ride. You can rename your rider without losing your best. The next target appears during the ride, and **Race the #1 ghost** plays back the leader’s path. Use **Share** after a wipeout to send a challenge.
 
 The live game uses a random browser-local rider ID. Switching browsers or clearing site data creates a new rider. Choose a nickname you are comfortable sharing. The public standings show the top ten names and scores. Earlier rides win ties.
 
@@ -44,6 +45,7 @@ The live game uses a random browser-local rider ID. Switching browsers or cleari
 | --- | --- |
 | [Physics](src/physics.js) | Wave geometry, momentum, jumps, collisions and scoring at 120 steps per second |
 | [Game](src/game.js), [page](src/page.html), [styles](src/style.css) | Touch and keyboard input, Surf School and menus |
+| [Phone layout](src/layout.js) | Safe areas, playfield and touch control spacing |
 | [Scenery](src/scenery.js), [pixels](src/pixels.js), [art](art/README.md) | Canvas scenes, sprites, lettering, original images and generation prompts |
 | [Audio](src/audio.js), [announcer](tools/voices.py) | Synthesized music, sound effects and ten English calls |
 | [Client](src/board.js), [leaderboard](leaderboard.mjs) | Sync, ranking, replay verification and ghost playback |

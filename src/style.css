@@ -2,6 +2,7 @@
 html,body{padding:0;margin:0;overflow:hidden;overscroll-behavior:none;background:#061e37;color:#f9fdff;font-family:Arial,sans-serif}
 #game{position:fixed;inset:0;overflow:hidden;isolation:isolate;--ink:#041c34;--p:clamp(3px,0.44vmin,5px);--gap:clamp(14px,3.55vmin,46px);--box:clamp(46px,6.8vmin,78px);--step:polygon(0 0);
   --corner:polygon(0 2em,1em 2em,1em 1em,2em 1em,2em 0,calc(100% - 2em) 0,calc(100% - 2em) 1em,calc(100% - 1em) 1em,calc(100% - 1em) 2em,100% 2em,100% calc(100% - 2em),calc(100% - 1em) calc(100% - 2em),calc(100% - 1em) calc(100% - 1em),calc(100% - 2em) calc(100% - 1em),calc(100% - 2em) 100%,2em 100%,2em calc(100% - 1em),1em calc(100% - 1em),1em calc(100% - 2em),0 calc(100% - 2em))}
+#game{--safe-top:env(safe-area-inset-top,0px);--safe-bottom:env(safe-area-inset-bottom,0px);height:100dvh}
 #game:not(.ready){opacity:0}
 [hidden]{display:none!important}
 canvas{display:block;image-rendering:pixelated;pointer-events:none}
@@ -40,7 +41,7 @@ strong canvas{height:calc(var(--box)*.33)}
 .action:after{content:"";position:absolute;background:#fff9b0;top:2em;left:2.2em;width:1em;height:1.2em;box-shadow:1.1em -.5em #fff9b0}
 .action canvas{height:calc(var(--btn)*.34);width:auto}
 .action canvas[data-icon]{height:calc(var(--btn)*.32)}
-#hint canvas{height:clamp(17px,2.65vmin,30px);filter:drop-shadow(0 2px 0 #08294a)}
+#ridePad{display:none}
 #notice{position:absolute;top:23%;left:50%;transform:translateX(-50%);pointer-events:none}
 #notice canvas{height:clamp(26px,4.2vmin,52px);max-width:88vw;animation:pop .22s ease-out}
 #shade{position:absolute;inset:0;z-index:3;background:#02193199;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;padding:max(10px,env(safe-area-inset-top)) 14px max(10px,env(safe-area-inset-bottom))}
@@ -66,7 +67,6 @@ h2 canvas{height:clamp(18px,5.4vw,27px)}
 #home{width:clamp(50px,14.6vw,66px);height:clamp(50px,14.6vw,66px)}
 #live{position:absolute;clip-path:inset(100%);pointer-events:none}
 @media (hover:hover){button:hover{filter:brightness(1.14);transform:translateY(-2px)}button:active{transform:none}}
-@media(max-aspect-ratio: 24/25){#game{--gap:clamp(13px,4vw,26px);--box:clamp(45px,12.2vw,65px)}#start{top:81%}#charge{top:calc(var(--box)*1.13);left:auto;right:0;transform:none}#meter{width:calc(var(--box)*1.7)}.action{--btn:clamp(63px,19vw,100px)}#hint canvas{height:clamp(16px,4.2vw,24px)}}
 @media(max-height:520px){#game{--box:clamp(42px,10.4vh,48px);--p:2.5px;--gap:11px}#start{top:74%;gap:8px}.action{--btn:clamp(44px,min(13.5vh,8.65vw),68px)}#hint canvas{height:14px}#panel{width:min(92%,630px);gap:12px;padding:18px 24px}#rules{grid-template-columns:repeat(2,1fr);gap:10px 18px}#rules p{font-size:14px;gap:8px}#rules canvas{width:28px}#actions .action{--btn:48px}#home{width:48px;height:48px}h2 canvas{height:18px}#total canvas{height:30px}#resultBest canvas{margin:10px auto;font-size:12px;height:12px}.breakdown{padding-top:8px}.breakdown canvas{width:28px}.breakdown b{font-size:16px}}
 @media(prefers-reduced-motion:reduce){#logo,#panel,#notice canvas{animation:none}}
 @keyframes float{50%{transform:translateY(-1.1%)}}
@@ -76,14 +76,17 @@ h2 canvas{height:clamp(18px,5.4vw,27px)}
 #start{gap:clamp(9px,1.65vmin,21px)}
 .ranks{min-height:44px;padding-inline:calc(var(--box)*.32);gap:calc(var(--box)*.18)}
 .ranks canvas[data-icon]{width:calc(var(--box)*.48)}
-.ranks span canvas{height:calc(var(--box)*.263)}
+.ranks span[data-text] canvas{height:calc(var(--box)*.263)}
+.rankTitle{display:flex;align-items:center;justify-content:center;gap:calc(var(--box)*.18)}
 #viewBoard{margin:auto;background:#041d32}
 #saved,#boardInfo,#myRank,#noRides{font:600 clamp(13px,3.4vw,16px)/1.3 Arial,sans-serif;color:#c5eafa;text-align:center;margin:12px auto}
 #saved{min-height:1.3em}
 #standings{width:100%;font:600 16px Arial,sans-serif}
 #riderForm{display:flex;align-items:center;gap:10px;justify-content:center;color:#fff}
 #riderName{flex:1;width:0;min-width:0;max-width:52%;font:bold 16px monospace;color:white;background:#052b47;border:2px solid #3898b7;border-radius:4px;padding:10px;touch-action:manipulation;user-select:text;-webkit-user-select:text}
-#setRider{height:42px;padding:0 14px;background:#8bfff6;color:var(--ink);border-bottom:4px solid #16b2c7;font:bold 16px Arial;border-radius:4px}
+#setRider{height:46px;padding:0 14px;background:#8bfff6;color:var(--ink);border-bottom:4px solid #16b2c7;font:bold 16px Arial;border-radius:4px}
+#riderLine{display:flex;align-items:center;justify-content:center;gap:10px}
+#editName{min-width:48px;min-height:44px;padding:0 4px;color:#81fff5;font:bold 15px Arial;text-decoration:underline;text-underline-offset:3px;background:none}
 #ranking{list-style:none;margin:0;padding:0}
 #boardList{border-block:2px solid #29718e;min-height:72px;max-height:min(340px,39vh);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#36acea #042845;touch-action:pan-y}
 #boardList *{touch-action:pan-y}
@@ -106,20 +109,17 @@ h2 canvas{height:clamp(18px,5.4vw,27px)}
   #game[data-mode="board"] #next,#game[data-mode="over"] #next{--btn:43px}
   #game[data-mode="board"] #home,#game[data-mode="over"] #home{width:43px;height:43px}
 }
-@media(max-width:365px){#ranking li{font-size:14px;padding:8px 2px;grid-template-columns:1.8em 1fr auto}#riderForm{font-size:14px;gap:6px}.ranks span canvas{height:12px}}
+@media(max-width:365px){#ranking li{font-size:14px;padding:8px 2px;grid-template-columns:1.8em 1fr auto}#riderForm{font-size:14px;gap:6px}}
 /* Live standings and the post-ride controls. */
 #records{display:grid;justify-items:start;gap:7px}
 .tag{background:#04243be8;color:#e1fbff;padding:6px 9px;border-radius:4px;font:700 clamp(12px,1.8vmin,18px)/1.18 monospace;max-width:46vw;overflow-wrap:anywhere}
 #leader{color:#fff3ac}
-@media(max-aspect-ratio: 24/25){
-  #leader{position:fixed;bottom:max(9px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);max-width:92vw;white-space:nowrap}
-}
 #combo{color:var(--gold,#ffda3f);font:bold clamp(15px,2.5vmin,26px) monospace}
 #shade{align-items:safe center;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;top:var(--view-top,0);height:var(--view-height,100%)}
 #panel,#panel div,#panel p,#panel form,#panel label,#panel small,#panel b{touch-action:pan-y}
 #panel{min-width:0;flex-shrink:0}
-#riderForm{font:600 15px Arial}
-#riderName{padding:9px 8px}
+#riderForm{font:600 15px Arial;scroll-margin-block:18px}
+#riderName{padding:9px 8px;min-height:46px}
 #shareCopy{width:100%;font:15px Arial;user-select:all;-webkit-user-select:all}
 #resultLinks{display:flex;justify-content:center;gap:10px}
 #resultLinks .ranks{margin:0;height:clamp(42px,6.4vmin,57px);min-height:42px;min-width:clamp(98px,28vw,140px)}
@@ -136,11 +136,12 @@ h2 canvas{height:clamp(18px,5.4vw,27px)}
   #game[data-mode=over] #results{display:grid;grid-template-columns:1fr 1fr;gap:5px 16px;align-items:center}
   #game[data-mode=over] #resultBest canvas,#game[data-mode=over] #saved,#gap{margin:3px auto}
   #game[data-mode=over] .breakdown{grid-column:1;grid-row:2 / span 2;padding-top:8px}
-  #game[data-mode=over] #editAfter{grid-column:2;grid-row:2}
+  #game[data-mode=over] #riderLine{grid-column:2;grid-row:2}
+  #game[data-mode=over] #editAfter{grid-column:2;grid-row:3}
   #game[data-mode=over] #gap{grid-column:1;grid-row:4}
   #game[data-mode=over] #resultLinks{grid-column:2;grid-row:4}
   #game[data-mode=over] #shareCopy{grid-column:1 / -1}
-  #game[data-mode=over] #resultLinks .ranks{min-height:35px;height:36px;min-width:98px}
+  #game[data-mode=over] #resultLinks .ranks{min-height:44px;height:44px;min-width:98px}
   #ghostChoice{margin:4px auto 0}
   #boardList{max-height:clamp(52px,calc(100vh - 264px),178px)}
 }
@@ -167,26 +168,101 @@ h2 canvas{height:clamp(18px,5.4vw,27px)}
 #game:has(#coach:not([hidden])) #stats,#game:has(#coach:not([hidden])) #charge{visibility:hidden}
 #game:has(#coach:not([hidden])) header{top:auto;bottom:max(var(--gap),env(safe-area-inset-bottom));align-items:flex-end}
 @media(max-aspect-ratio:24/25){
-  #game{--gap:clamp(14px,4.6vw,28px);--box:clamp(46px,12.5vw,60px)}
-  header{top:max(var(--gap),calc(env(safe-area-inset-top) + 8px))}
-  #start{width:min(68vw,330px);gap:clamp(10px,1.8vh,17px);top:79.2%}
+  #game{--gap:var(--mob-edge);--box:var(--mob-box);--gauge:clamp(92px,29vw,158px)}
+  header{top:var(--mob-top)}
+  .right{gap:clamp(12px,3.5vw,20px)}
+  #record{max-width:calc(100% - 2px)}
+  #records{max-width:calc(100% - var(--box)*2 - 28px)}
+  #best,#score{min-width:0}
+  #score canvas,#best canvas{max-width:100%;object-fit:contain}
+  #start{width:min(79vw,370px);gap:var(--mob-gap);top:auto;bottom:var(--mob-foot);transform:translateX(-50%)}
   #play,#leaderboard{width:100%;min-width:0}
-  #play{--btn:clamp(58px,min(18vw,9.2vh),88px)}
-  #leaderboard{height:clamp(48px,6.6vh,64px)}
-  #leaderboard span canvas{height:clamp(13px,3.55vw,17px)}
-  #leader{bottom:max(2.8vh,calc(env(safe-area-inset-bottom) + 5px))}
+  #play{--btn:var(--mob-play)}
+  #leaderboard{height:var(--mob-ranks);flex-direction:column;gap:5px}
+  #leaderboard .rankTitle [data-text] canvas{height:clamp(14px,3.85vw,18px)}
+  #leader{background:none;padding:0;font-size:clamp(13px,3.7vw,17px);max-width:100%;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+  #charge{top:calc(var(--box) + 11px);left:auto;right:0;transform:none}
+  #meter{width:calc(var(--box)*1.87);height:19px}
+  #stats{gap:9px;max-width:calc(100% - var(--box)*2 - 28px)}
+  #points{max-width:100%}
+  #hearts{gap:6px}
+  #rival{font-size:clamp(13px,3.5vw,17px);max-width:70vw;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+  #notice{top:auto;bottom:calc(var(--mob-padBottom) + var(--mob-padHeight) + clamp(12px,2.4vh,28px))}
+  #notice canvas{height:clamp(21px,6vw,28px);max-width:84vw;object-fit:contain}
   #coach,#coach[data-step="0"]{left:50%;width:min(405px,90%);top:max(5%,calc(env(safe-area-inset-top) + 10px))}
-  #speed{left:50%;transform:translateX(-50%);bottom:max(5vh,calc(env(safe-area-inset-bottom) + 12px));width:min(46vw,205px)}
-  #game:has(#coach:not([hidden])) #speed{left:var(--gap);bottom:max(calc(var(--gap) + 7px),calc(env(safe-area-inset-bottom) + 7px));transform:none}
-  #game[data-mode=over] #panel{gap:clamp(13px,2vh,21px);padding:clamp(20px,3vh,32px) 22px}
+  #speed{width:var(--gauge);bottom:calc(var(--mob-padBottom) + var(--mob-padHeight)/2);transform:translateY(50%)}
+  .readout{font-size:clamp(13px,3.5vw,18px);gap:4px}
+  #speedTrack{height:12px;margin-top:6px}
+  #ridePad{display:flex;position:absolute;right:var(--gap);left:calc(var(--gap)*2 + var(--gauge));bottom:var(--mob-padBottom);
+    height:var(--mob-padHeight);gap:clamp(7px,2.6vw,16px);padding-inline:10px;touch-action:none}
+  #ridePad:before{background:linear-gradient(#72edff 0 6%,#107fad 6%,#07537c 83%,#063b5f 83%)}
+  #ridePad.pressed{translate:0 3px}
+  #ridePad.pressed:before{background:linear-gradient(#34b2c9 0 6%,#073c61 6%,#0b6877 100%)}
+  #ridePad.launch:before{background:linear-gradient(#fff9b0 0 10%,#ffe653 10%,#ffd332 80%,#ff9434 80%)}
+  #padIcon{width:clamp(20px,6vw,32px)}
+  #padLabel{min-width:0}
+  #padLabel canvas{height:clamp(11px,3.55vw,19px);max-width:100%;object-fit:contain}
+  #game:has(#coach:not([hidden])) #speed{bottom:max(calc(var(--gap) + 7px),calc(env(safe-area-inset-bottom) + 7px));transform:none;width:min(46vw,205px)}
+  #game:is([data-mode=over],[data-mode=pause],[data-mode=board],[data-mode=help]) :is(header,#title,#start){visibility:hidden}
+  #shade{background:#01223cb0;padding-inline:clamp(12px,4vw,22px)}
+  #panel,#game[data-mode=board] #panel,#game[data-mode=over] #panel{
+    gap:clamp(16px,2.9vh,28px);padding:clamp(24px,4.5vh,42px) clamp(18px,5.6vw,32px);
+    width:min(100%,460px);--control:clamp(54px,8.2vh,68px)}
+  #panel:before{background:linear-gradient(#52b5cd 0 1em,#0c4c70 1em,#052846 70%,#04243f 97%,#155779 97%)}
+  #caption canvas{max-width:100%;object-fit:contain}
+  #game[data-mode=over] #total canvas{height:clamp(36px,7.4vh,64px);object-fit:contain}
+  #game[data-mode=over] #resultBest canvas{margin:16px auto 21px}
+  #game[data-mode=over] .breakdown{padding:clamp(14px,2.4vh,22px) 0;border-block:2px solid #286283}
+  .breakdown div{gap:7px}
+  .breakdown canvas{width:clamp(30px,8.6vw,40px)}
+  .breakdown b{font-size:clamp(20px,5.5vw,25px)}
   #game[data-mode=over] .breakdown small{white-space:nowrap}
+  #game[data-mode=over] #saved,#gap,#myRank,#boardInfo{font-size:clamp(14px,3.9vw,17px)}
+  #riderLine{margin-top:clamp(8px,1.5vh,14px)}
+  #gap{margin:0 0 4px}
+  #gap:empty{display:none}
+  #editAfter{margin:6px 0 12px}
+  #resultLinks{gap:12px;margin-top:clamp(14px,2.6vh,24px)}
   #resultLinks,#actions{width:100%}
-  #resultLinks .ranks{flex:1;min-width:0;height:48px}
+  #resultLinks .ranks{flex:1;min-width:0;height:clamp(50px,7vh,60px);padding-inline:7px}
+  #resultLinks .ranks [data-text] canvas{height:clamp(13px,3.65vw,17px)}
+  #home{height:var(--control);width:var(--control)}
+  #actions #next{--btn:var(--control)}
   #game[data-mode=over] #next,#game[data-mode=pause] #next{flex:1}
-  #game[data-mode=board] #next,#game[data-mode=help] #next{width:min(220px,100%)}
-  #game[data-mode=over] #actions{gap:10px}
-  #game[data-mode=board] #boardList{max-height:min(38vh,320px)}
+  #game[data-mode=board] #next,#game[data-mode=help] #next{width:100%}
+  #game[data-mode=board] #boardList{
+    --room:calc(var(--view-height,100vh) - 434px - var(--safe-top) - var(--safe-bottom));
+    max-height:clamp(96px,var(--room),372px);scroll-snap-type:y proximity}
+  #ranking li{min-height:46px;align-items:center;grid-template-columns:2em minmax(0,1fr) auto;gap:4px;scroll-snap-align:start}
+  #ranking li b:nth-child(2){text-overflow:ellipsis;overflow:hidden}
+  #boardInfo,#myRank{margin:16px auto}
+  #rules p{font-size:clamp(15px,4vw,18px)}
+  #rules{gap:clamp(16px,2.8vh,26px)}
 }
+@media(max-aspect-ratio:24/25),(max-height:520px){
+  #ghostChoice{min-height:48px;justify-content:space-between;flex-direction:row-reverse;gap:9px;padding:0 12px;background:#083957;border-radius:6px;font-size:clamp(14px,3.9vw,17px)}
+  #ghostEnabled{appearance:none;position:relative;background:#07233b;border:2px solid #4384a3;border-radius:16px;width:46px;height:27px;margin:0;flex:none}
+  #ghostEnabled:checked{background:#0a9d9f;border-color:#56f8ea}
+  #ghostEnabled:before{content:"";position:absolute;left:3px;top:3px;width:17px;height:17px;border-radius:50%;background:white}
+  #ghostEnabled:checked:before{transform:translateX(19px)}
+}
+@media(max-aspect-ratio:24/25) and (max-height:665px){
+  #panel,#game[data-mode=board] #panel,#game[data-mode=over] #panel{gap:14px;padding-block:20px}
+  #game[data-mode=over] #resultBest canvas{margin:11px auto 14px}
+  #game[data-mode=over] .breakdown{padding:12px 0}
+  #riderLine{margin-top:4px}
+  #rules p{font-size:14px;gap:10px}
+  #rules canvas{width:28px}
+  #rules{gap:12px}
+  #boardInfo,#myRank{margin:10px auto}
+  #game[data-mode=board] #boardList{--room:calc(var(--view-height,100vh) - 366px - var(--safe-top) - var(--safe-bottom))}
+}
+@supports(height:round(down,100px,46px)){
+  @media(max-aspect-ratio:24/25){
+    #game[data-mode=board] #boardList{max-height:clamp(96px,calc(round(down,var(--room),46px) + 4px),372px)}
+  }
+}
+@media(pointer:coarse){#rules .keys{display:none}}
 @media(max-height:720px){
   #coach{top:max(4%,calc(env(safe-area-inset-top) + 6px))}
   .coachBody{padding:7px 14px 9px}
@@ -197,7 +273,48 @@ h2 canvas{height:clamp(18px,5.4vw,27px)}
 @media(max-height:520px) and (min-width:501px){
   #coach,#coach[data-step="0"]{width:min(380px,46vw)}
   #game[data-mode=over] .breakdown{max-width:none;width:100%}
-  #speed{bottom:8px}
+  #game{--box:clamp(46px,12vh,54px);--gap:clamp(10px,3.5vh,18px)}
+  #game:is([data-mode=over],[data-mode=pause],[data-mode=board],[data-mode=help]) :is(header,#title,#start){visibility:hidden}
+  #speed{bottom:max(10px,env(safe-area-inset-bottom))}
+  #shade{padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}
+  #game[data-mode=board] #panel,#game[data-mode=over] #panel{
+    width:min(100%,720px);padding:16px clamp(18px,3vw,32px) 20px;gap:clamp(9px,3.3vh,16px)}
+  #standings{display:grid;grid-template-columns:1fr 1fr;gap:8px 20px;align-items:center}
+  #boardInfo{grid-column:1;grid-row:1;align-self:start;margin:0}
+  #game[data-mode=board] #boardList{grid-column:1;grid-row:1/4;align-self:stretch;margin-top:26px;min-height:70px;max-height:clamp(90px,calc(100vh - 213px),195px)}
+  #ranking li{font-size:14px;padding:10px 4px;grid-template-columns:1.8em minmax(0,1fr) auto;gap:4px}
+  #ranking li b:nth-child(2){overflow:hidden;text-overflow:ellipsis}
+  #editBoard,#myRank,#ghostChoice{grid-column:2;margin:0}
+  #editBoard{grid-row:1}
+  #ghostChoice{min-height:44px;margin:0;font-size:14px}
+  #riderForm{gap:6px;font-size:14px}
+  #setRider{padding-inline:10px}
+  #game[data-mode=over] #actions #next,#game[data-mode=board] #actions #next{--btn:48px;min-width:168px}
+  #game[data-mode=over] #actions #home{width:48px;height:48px}
+  #game[data-mode=over] #results{gap:5px 20px}
+  #game[data-mode=over] #riderLine{grid-row:2/4}
+  #game[data-mode=over] #riderLine:has(+ #editAfter:not([hidden])){grid-row:2}
+  #game[data-mode=over] #resultLinks .ranks{min-width:0;flex:1;padding-inline:6px}
+  #game[data-mode=over] .breakdown small{font-size:13px;white-space:nowrap}
+  #game[data-mode=over] #panel:has(#editAfter:not([hidden])){gap:6px;padding-block:12px}
+  #game[data-mode=over] #results:has(#editAfter:not([hidden])) #resultLinks{display:none}
+  #start{top:73%;gap:clamp(12px,3.5vh,18px)}
+  #play,#leaderboard{min-width:clamp(186px,26vw,252px)}
+  #leaderboard{height:clamp(46px,13vh,58px)}
+  #play{--btn:clamp(48px,14vh,68px)}
+  #sound,#options{min-width:46px}
+}
+@media(max-height:520px) and (max-width:700px) and (min-width:501px){
+  #start{left:54%}
+  #ghostChoice{padding-inline:7px;font-size:13px}
+}
+@media(max-width:365px),(max-width:700px) and (max-height:520px){
+  #riderForm label{position:absolute;clip-path:inset(100%)}
+  #riderForm{gap:10px}
+  #riderName{max-width:none}
+}
+@media(max-width:365px){
+  #record.longScore [data-text]{display:none}
 }
 @media(max-width:500px) and (max-height:520px){
   #rules{grid-template-columns:1fr}

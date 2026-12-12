@@ -5,8 +5,8 @@ const crestLayer=canvas(1,1);
 const {sin,cos,round,abs}=Math;
 let W=0,H=0,A=0,narrow=false,px=1,sunX=0,horizon=0,heroX=0,heroY=0,heroWidth=0;
 let playerX=0, unit=0,board=0;
-let field=0;
-const surfY=v=>.722*H+(v-.722)*field;
+let field=0,baseline=0;
+const surfY=v=>baseline+(v-.722)*field;
 let redraw=true;
 const pools=Array.from({length:250},(_,i)=>({
   u:(.1733*i+.17)%1,v:(.62811*i+.365)%1,
@@ -16,18 +16,28 @@ function resizeScene(){
   redraw=true;
   const w=$('game').clientWidth,h=$('game').clientHeight;
   if(!w||!h)return;
-  A=w/h;narrow=A<.96;
+  A=w/h;narrow=A<=.96;
+  const style=getComputedStyle($('game'));
+  const mob=narrow?phoneLayout(w,h,parseFloat(style.getPropertyValue('--safe-top'))||0,
+    parseFloat(style.getPropertyValue('--safe-bottom'))||0):null;
+  if(mob){
+    for(const key of ['top','edge','box','foot','play','ranks','gap','padBottom','padHeight']){
+      $('game').style.setProperty('--mob-'+key,mob[key]+'px');
+    }
+  }
+  const holder=$(mob?'leaderboard':'records');
+  if($('leader').parentNode!==holder)holder.append($('leader'));
   H=clamp(round(h*Math.min(1.35,devicePixelRatio||1)),430,narrow?960:750);
   W=round(H*A);px=Math.max(1,round(Math.min(H/396,W/242)));
   sea.width=world.width=W;sea.height=world.height=H;
   g.imageSmoothingEnabled=false;
   // Keep the sun and the island in view as the aspect ratio changes.
   const sceneW=Math.max(W,H*clamp(A*1.07,narrow?.955:1.34,1.61));
-  const sceneH=clamp(sceneW/1.777,(narrow?.60:.963)*H,1.09*H);
+  const sceneH=narrow?sceneW*images.ocean.height/images.ocean.width:clamp(sceneW/1.777,.963*H,1.09*H);
   sunX=round(W*(narrow?.704:.734));
   const left=Math.min(0,round(sunX-.723*sceneW));
   sunX=round(left+.723*sceneW);
-  horizon=round(H*(narrow?.593:.656));
+  horizon=round(H*(mob?mob.heroY/h-.035:.656));
   const top=round(horizon-.683*sceneH);
   const grad=back.createLinearGradient(0,0,0,Math.max(20,top));
   grad.addColorStop(0,'#0343af');grad.addColorStop(1,'#075dec');
@@ -52,16 +62,17 @@ function resizeScene(){
   lip.globalCompositeOperation='destination-in';lip.fillStyle=falloff;
   lip.fillRect(0,0,crestLayer.width,crestLayer.height);
   // Leave room for the HUD above the highest flip, including on short phones.
-  field=narrow?clamp(W*1.45,H*.62,H*.78):H;
-  playerX=round(W*(narrow?.19:.213));
-  unit=W/(narrow?3:clamp(2.85+A*.48,3.27,4));
-  board=round(Math.min(W*.215,field*.157));
-  const titleW=Math.min(w*(narrow?.875:.646),h*(narrow?.504:.805));
-  const titleY=narrow?clamp(h*.13+titleW*.267,.247*h,.267*h):.302*h;
+  field=mob?mob.field*H/h:H;
+  baseline=mob?mob.baseline*H/h:.722*H;
+  playerX=round(W*(narrow?.20:.213));
+  unit=W/(narrow?2.82:clamp(2.85+A*.48,3.27,4));
+  board=round(narrow?Math.min(W*.215,H*.123,field*.19):Math.min(W*.215,field*.157));
+  const titleW=mob?mob.logoWidth:Math.min(w*.646,h*.805);
+  const titleY=mob?mob.logoY:.302*h;
   $('title').style.cssText='width:'+titleW+'px;left:'+(narrow?'50%':'50.6%')+';top:'+round(titleY)+'px';
-  heroX=round(W*(narrow?.369:clamp(.223-(1.545-A)*.16,.164,.258)));
-  heroWidth=round(Math.min(H*(narrow?.284:.344),W*(narrow?.535:.245)));
-  heroY=round(H*(narrow?.625:.795));
+  heroX=round(W*(narrow?.38:clamp(.223-(1.545-A)*.16,.164,.258)));
+  heroWidth=round(mob?mob.heroWidth*W/w:Math.min(H*.344,W*.245));
+  heroY=round(mob?mob.heroY*H/h:H*.795);
 }
 function sprite(img,x,y,w,h=w*img.height/img.width){
   g.drawImage(img,round(x-w/2),round(y-h/2),round(w),round(h));
@@ -149,8 +160,9 @@ function wake(x,y,s,t,a=0){
 function menuArt(t){
   sky(t,true);
   const breathe=sin(t*1.95),shift=sin(t*.83);
-  const wh=H*(narrow?.398:.774),ww=narrow?Math.min(W*1.07,H*.66):Math.max(wh*1.31,W*.673);
-  const wx=round(heroX-.491*ww+shift*px*3),wy=round(heroY-.694*wh+breathe*px*2.6);
+  const wh=narrow?heroWidth*1.32:H*.774;
+  const ww=narrow?wh*images.wave.width/images.wave.height:Math.max(wh*1.31,W*.673);
+  const wx=Math.min(-px,round(heroX-.491*ww+shift*px*3)),wy=round(heroY-.694*wh+breathe*px*2.6);
   // A reflected strip continues the waterline at the right of the breaking wave.
   g.drawImage(images.wave,wx,wy,round(ww),round(wh));
   if(wx+ww<W){
@@ -233,7 +245,7 @@ function drawRock(x,y,height,t){
 }
 function rollingCrest(run,t){
   const w=crestLayer.width,h=crestLayer.height;
-  const x=round(playerX-w*.48-board*.37+px*2*sin(t*2.48));
+  const x=Math.min(0,round(playerX-w*.48-board*.37+px*2*sin(t*2.48)));
   const y=round(surfY(swell(run.x-.29))-h*.65+px*2*sin(t*3.6));
   g.drawImage(crestLayer,x,y);
   for(let i=0;i<47;i++){
@@ -284,6 +296,8 @@ function waveMarkers(run,t){
   }
 }
 function runArt(run,t){
+  // Zoom out progressively at speed so the next crest stays in sight.
+  if(narrow)unit=W/(reduced?3.08:2.82+run.glide*.31+Math.min(1,run.time/90)*.04);
   sky(t,false);
   seaLife(run,t);
   rollingCrest(run,t);
@@ -331,7 +345,7 @@ function runArt(run,t){
 
 // Thick, shaded pixel hoops read distinctly from the small spinning coins.
 function drawRing(x,y,fast,t){
-  const step=Math.max(1,round(Math.min(board*.055,unit*.034)));
+  const step=Math.max(1,round(narrow?Math.min(field*.0074,W*.0081):Math.min(board*.055,unit*.034)));
   const phase=t*3.5;
   for(let i=-8;i<=8;i++)for(let j=-8;j<=8;j++){
     const r=i*i+j*j;

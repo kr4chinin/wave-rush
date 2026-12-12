@@ -39,6 +39,7 @@ USE OR OTHER DEALINGS IN THE SOFTWARE.
 html,body{padding:0;margin:0;overflow:hidden;overscroll-behavior:none;background:#061e37;color:#f9fdff;font-family:Arial,sans-serif}
 #game{position:fixed;inset:0;overflow:hidden;isolation:isolate;--ink:#041c34;--p:clamp(3px,0.44vmin,5px);--gap:clamp(14px,3.55vmin,46px);--box:clamp(46px,6.8vmin,78px);--step:polygon(0 0);
   --corner:polygon(0 2em,1em 2em,1em 1em,2em 1em,2em 0,calc(100% - 2em) 0,calc(100% - 2em) 1em,calc(100% - 1em) 1em,calc(100% - 1em) 2em,100% 2em,100% calc(100% - 2em),calc(100% - 1em) calc(100% - 2em),calc(100% - 1em) calc(100% - 1em),calc(100% - 2em) calc(100% - 1em),calc(100% - 2em) 100%,2em 100%,2em calc(100% - 1em),1em calc(100% - 1em),1em calc(100% - 2em),0 calc(100% - 2em))}
+#game{--safe-top:env(safe-area-inset-top,0px);--safe-bottom:env(safe-area-inset-bottom,0px);height:100dvh}
 #game:not(.ready){opacity:0}
 [hidden]{display:none!important}
 canvas{display:block;image-rendering:pixelated;pointer-events:none}
@@ -77,7 +78,7 @@ strong canvas{height:calc(var(--box)*.33)}
 .action:after{content:"";position:absolute;background:#fff9b0;top:2em;left:2.2em;width:1em;height:1.2em;box-shadow:1.1em -.5em #fff9b0}
 .action canvas{height:calc(var(--btn)*.34);width:auto}
 .action canvas[data-icon]{height:calc(var(--btn)*.32)}
-#hint canvas{height:clamp(17px,2.65vmin,30px);filter:drop-shadow(0 2px 0 #08294a)}
+#ridePad{display:none}
 #notice{position:absolute;top:23%;left:50%;transform:translateX(-50%);pointer-events:none}
 #notice canvas{height:clamp(26px,4.2vmin,52px);max-width:88vw;animation:pop .22s ease-out}
 #shade{position:absolute;inset:0;z-index:3;background:#02193199;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;padding:max(10px,env(safe-area-inset-top)) 14px max(10px,env(safe-area-inset-bottom))}
@@ -103,7 +104,6 @@ h2 canvas{height:clamp(18px,5.4vw,27px)}
 #home{width:clamp(50px,14.6vw,66px);height:clamp(50px,14.6vw,66px)}
 #live{position:absolute;clip-path:inset(100%);pointer-events:none}
 @media (hover:hover){button:hover{filter:brightness(1.14);transform:translateY(-2px)}button:active{transform:none}}
-@media(max-aspect-ratio: 24/25){#game{--gap:clamp(13px,4vw,26px);--box:clamp(45px,12.2vw,65px)}#start{top:81%}#charge{top:calc(var(--box)*1.13);left:auto;right:0;transform:none}#meter{width:calc(var(--box)*1.7)}.action{--btn:clamp(63px,19vw,100px)}#hint canvas{height:clamp(16px,4.2vw,24px)}}
 @media(max-height:520px){#game{--box:clamp(42px,10.4vh,48px);--p:2.5px;--gap:11px}#start{top:74%;gap:8px}.action{--btn:clamp(44px,min(13.5vh,8.65vw),68px)}#hint canvas{height:14px}#panel{width:min(92%,630px);gap:12px;padding:18px 24px}#rules{grid-template-columns:repeat(2,1fr);gap:10px 18px}#rules p{font-size:14px;gap:8px}#rules canvas{width:28px}#actions .action{--btn:48px}#home{width:48px;height:48px}h2 canvas{height:18px}#total canvas{height:30px}#resultBest canvas{margin:10px auto;font-size:12px;height:12px}.breakdown{padding-top:8px}.breakdown canvas{width:28px}.breakdown b{font-size:16px}}
 @media(prefers-reduced-motion:reduce){#logo,#panel,#notice canvas{animation:none}}
 @keyframes float{50%{transform:translateY(-1.1%)}}
@@ -113,14 +113,17 @@ h2 canvas{height:clamp(18px,5.4vw,27px)}
 #start{gap:clamp(9px,1.65vmin,21px)}
 .ranks{min-height:44px;padding-inline:calc(var(--box)*.32);gap:calc(var(--box)*.18)}
 .ranks canvas[data-icon]{width:calc(var(--box)*.48)}
-.ranks span canvas{height:calc(var(--box)*.263)}
+.ranks span[data-text] canvas{height:calc(var(--box)*.263)}
+.rankTitle{display:flex;align-items:center;justify-content:center;gap:calc(var(--box)*.18)}
 #viewBoard{margin:auto;background:#041d32}
 #saved,#boardInfo,#myRank,#noRides{font:600 clamp(13px,3.4vw,16px)/1.3 Arial,sans-serif;color:#c5eafa;text-align:center;margin:12px auto}
 #saved{min-height:1.3em}
 #standings{width:100%;font:600 16px Arial,sans-serif}
 #riderForm{display:flex;align-items:center;gap:10px;justify-content:center;color:#fff}
 #riderName{flex:1;width:0;min-width:0;max-width:52%;font:bold 16px monospace;color:white;background:#052b47;border:2px solid #3898b7;border-radius:4px;padding:10px;touch-action:manipulation;user-select:text;-webkit-user-select:text}
-#setRider{height:42px;padding:0 14px;background:#8bfff6;color:var(--ink);border-bottom:4px solid #16b2c7;font:bold 16px Arial;border-radius:4px}
+#setRider{height:46px;padding:0 14px;background:#8bfff6;color:var(--ink);border-bottom:4px solid #16b2c7;font:bold 16px Arial;border-radius:4px}
+#riderLine{display:flex;align-items:center;justify-content:center;gap:10px}
+#editName{min-width:48px;min-height:44px;padding:0 4px;color:#81fff5;font:bold 15px Arial;text-decoration:underline;text-underline-offset:3px;background:none}
 #ranking{list-style:none;margin:0;padding:0}
 #boardList{border-block:2px solid #29718e;min-height:72px;max-height:min(340px,39vh);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#36acea #042845;touch-action:pan-y}
 #boardList *{touch-action:pan-y}
@@ -143,20 +146,17 @@ h2 canvas{height:clamp(18px,5.4vw,27px)}
   #game[data-mode="board"] #next,#game[data-mode="over"] #next{--btn:43px}
   #game[data-mode="board"] #home,#game[data-mode="over"] #home{width:43px;height:43px}
 }
-@media(max-width:365px){#ranking li{font-size:14px;padding:8px 2px;grid-template-columns:1.8em 1fr auto}#riderForm{font-size:14px;gap:6px}.ranks span canvas{height:12px}}
+@media(max-width:365px){#ranking li{font-size:14px;padding:8px 2px;grid-template-columns:1.8em 1fr auto}#riderForm{font-size:14px;gap:6px}}
 /* Live standings and the post-ride controls. */
 #records{display:grid;justify-items:start;gap:7px}
 .tag{background:#04243be8;color:#e1fbff;padding:6px 9px;border-radius:4px;font:700 clamp(12px,1.8vmin,18px)/1.18 monospace;max-width:46vw;overflow-wrap:anywhere}
 #leader{color:#fff3ac}
-@media(max-aspect-ratio: 24/25){
-  #leader{position:fixed;bottom:max(9px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);max-width:92vw;white-space:nowrap}
-}
 #combo{color:var(--gold,#ffda3f);font:bold clamp(15px,2.5vmin,26px) monospace}
 #shade{align-items:safe center;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;top:var(--view-top,0);height:var(--view-height,100%)}
 #panel,#panel div,#panel p,#panel form,#panel label,#panel small,#panel b{touch-action:pan-y}
 #panel{min-width:0;flex-shrink:0}
-#riderForm{font:600 15px Arial}
-#riderName{padding:9px 8px}
+#riderForm{font:600 15px Arial;scroll-margin-block:18px}
+#riderName{padding:9px 8px;min-height:46px}
 #shareCopy{width:100%;font:15px Arial;user-select:all;-webkit-user-select:all}
 #resultLinks{display:flex;justify-content:center;gap:10px}
 #resultLinks .ranks{margin:0;height:clamp(42px,6.4vmin,57px);min-height:42px;min-width:clamp(98px,28vw,140px)}
@@ -173,11 +173,12 @@ h2 canvas{height:clamp(18px,5.4vw,27px)}
   #game[data-mode=over] #results{display:grid;grid-template-columns:1fr 1fr;gap:5px 16px;align-items:center}
   #game[data-mode=over] #resultBest canvas,#game[data-mode=over] #saved,#gap{margin:3px auto}
   #game[data-mode=over] .breakdown{grid-column:1;grid-row:2 / span 2;padding-top:8px}
-  #game[data-mode=over] #editAfter{grid-column:2;grid-row:2}
+  #game[data-mode=over] #riderLine{grid-column:2;grid-row:2}
+  #game[data-mode=over] #editAfter{grid-column:2;grid-row:3}
   #game[data-mode=over] #gap{grid-column:1;grid-row:4}
   #game[data-mode=over] #resultLinks{grid-column:2;grid-row:4}
   #game[data-mode=over] #shareCopy{grid-column:1 / -1}
-  #game[data-mode=over] #resultLinks .ranks{min-height:35px;height:36px;min-width:98px}
+  #game[data-mode=over] #resultLinks .ranks{min-height:44px;height:44px;min-width:98px}
   #ghostChoice{margin:4px auto 0}
   #boardList{max-height:clamp(52px,calc(100vh - 264px),178px)}
 }
@@ -204,26 +205,101 @@ h2 canvas{height:clamp(18px,5.4vw,27px)}
 #game:has(#coach:not([hidden])) #stats,#game:has(#coach:not([hidden])) #charge{visibility:hidden}
 #game:has(#coach:not([hidden])) header{top:auto;bottom:max(var(--gap),env(safe-area-inset-bottom));align-items:flex-end}
 @media(max-aspect-ratio:24/25){
-  #game{--gap:clamp(14px,4.6vw,28px);--box:clamp(46px,12.5vw,60px)}
-  header{top:max(var(--gap),calc(env(safe-area-inset-top) + 8px))}
-  #start{width:min(68vw,330px);gap:clamp(10px,1.8vh,17px);top:79.2%}
+  #game{--gap:var(--mob-edge);--box:var(--mob-box);--gauge:clamp(92px,29vw,158px)}
+  header{top:var(--mob-top)}
+  .right{gap:clamp(12px,3.5vw,20px)}
+  #record{max-width:calc(100% - 2px)}
+  #records{max-width:calc(100% - var(--box)*2 - 28px)}
+  #best,#score{min-width:0}
+  #score canvas,#best canvas{max-width:100%;object-fit:contain}
+  #start{width:min(79vw,370px);gap:var(--mob-gap);top:auto;bottom:var(--mob-foot);transform:translateX(-50%)}
   #play,#leaderboard{width:100%;min-width:0}
-  #play{--btn:clamp(58px,min(18vw,9.2vh),88px)}
-  #leaderboard{height:clamp(48px,6.6vh,64px)}
-  #leaderboard span canvas{height:clamp(13px,3.55vw,17px)}
-  #leader{bottom:max(2.8vh,calc(env(safe-area-inset-bottom) + 5px))}
+  #play{--btn:var(--mob-play)}
+  #leaderboard{height:var(--mob-ranks);flex-direction:column;gap:5px}
+  #leaderboard .rankTitle [data-text] canvas{height:clamp(14px,3.85vw,18px)}
+  #leader{background:none;padding:0;font-size:clamp(13px,3.7vw,17px);max-width:100%;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+  #charge{top:calc(var(--box) + 11px);left:auto;right:0;transform:none}
+  #meter{width:calc(var(--box)*1.87);height:19px}
+  #stats{gap:9px;max-width:calc(100% - var(--box)*2 - 28px)}
+  #points{max-width:100%}
+  #hearts{gap:6px}
+  #rival{font-size:clamp(13px,3.5vw,17px);max-width:70vw;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+  #notice{top:auto;bottom:calc(var(--mob-padBottom) + var(--mob-padHeight) + clamp(12px,2.4vh,28px))}
+  #notice canvas{height:clamp(21px,6vw,28px);max-width:84vw;object-fit:contain}
   #coach,#coach[data-step="0"]{left:50%;width:min(405px,90%);top:max(5%,calc(env(safe-area-inset-top) + 10px))}
-  #speed{left:50%;transform:translateX(-50%);bottom:max(5vh,calc(env(safe-area-inset-bottom) + 12px));width:min(46vw,205px)}
-  #game:has(#coach:not([hidden])) #speed{left:var(--gap);bottom:max(calc(var(--gap) + 7px),calc(env(safe-area-inset-bottom) + 7px));transform:none}
-  #game[data-mode=over] #panel{gap:clamp(13px,2vh,21px);padding:clamp(20px,3vh,32px) 22px}
+  #speed{width:var(--gauge);bottom:calc(var(--mob-padBottom) + var(--mob-padHeight)/2);transform:translateY(50%)}
+  .readout{font-size:clamp(13px,3.5vw,18px);gap:4px}
+  #speedTrack{height:12px;margin-top:6px}
+  #ridePad{display:flex;position:absolute;right:var(--gap);left:calc(var(--gap)*2 + var(--gauge));bottom:var(--mob-padBottom);
+    height:var(--mob-padHeight);gap:clamp(7px,2.6vw,16px);padding-inline:10px;touch-action:none}
+  #ridePad:before{background:linear-gradient(#72edff 0 6%,#107fad 6%,#07537c 83%,#063b5f 83%)}
+  #ridePad.pressed{translate:0 3px}
+  #ridePad.pressed:before{background:linear-gradient(#34b2c9 0 6%,#073c61 6%,#0b6877 100%)}
+  #ridePad.launch:before{background:linear-gradient(#fff9b0 0 10%,#ffe653 10%,#ffd332 80%,#ff9434 80%)}
+  #padIcon{width:clamp(20px,6vw,32px)}
+  #padLabel{min-width:0}
+  #padLabel canvas{height:clamp(11px,3.55vw,19px);max-width:100%;object-fit:contain}
+  #game:has(#coach:not([hidden])) #speed{bottom:max(calc(var(--gap) + 7px),calc(env(safe-area-inset-bottom) + 7px));transform:none;width:min(46vw,205px)}
+  #game:is([data-mode=over],[data-mode=pause],[data-mode=board],[data-mode=help]) :is(header,#title,#start){visibility:hidden}
+  #shade{background:#01223cb0;padding-inline:clamp(12px,4vw,22px)}
+  #panel,#game[data-mode=board] #panel,#game[data-mode=over] #panel{
+    gap:clamp(16px,2.9vh,28px);padding:clamp(24px,4.5vh,42px) clamp(18px,5.6vw,32px);
+    width:min(100%,460px);--control:clamp(54px,8.2vh,68px)}
+  #panel:before{background:linear-gradient(#52b5cd 0 1em,#0c4c70 1em,#052846 70%,#04243f 97%,#155779 97%)}
+  #caption canvas{max-width:100%;object-fit:contain}
+  #game[data-mode=over] #total canvas{height:clamp(36px,7.4vh,64px);object-fit:contain}
+  #game[data-mode=over] #resultBest canvas{margin:16px auto 21px}
+  #game[data-mode=over] .breakdown{padding:clamp(14px,2.4vh,22px) 0;border-block:2px solid #286283}
+  .breakdown div{gap:7px}
+  .breakdown canvas{width:clamp(30px,8.6vw,40px)}
+  .breakdown b{font-size:clamp(20px,5.5vw,25px)}
   #game[data-mode=over] .breakdown small{white-space:nowrap}
+  #game[data-mode=over] #saved,#gap,#myRank,#boardInfo{font-size:clamp(14px,3.9vw,17px)}
+  #riderLine{margin-top:clamp(8px,1.5vh,14px)}
+  #gap{margin:0 0 4px}
+  #gap:empty{display:none}
+  #editAfter{margin:6px 0 12px}
+  #resultLinks{gap:12px;margin-top:clamp(14px,2.6vh,24px)}
   #resultLinks,#actions{width:100%}
-  #resultLinks .ranks{flex:1;min-width:0;height:48px}
+  #resultLinks .ranks{flex:1;min-width:0;height:clamp(50px,7vh,60px);padding-inline:7px}
+  #resultLinks .ranks [data-text] canvas{height:clamp(13px,3.65vw,17px)}
+  #home{height:var(--control);width:var(--control)}
+  #actions #next{--btn:var(--control)}
   #game[data-mode=over] #next,#game[data-mode=pause] #next{flex:1}
-  #game[data-mode=board] #next,#game[data-mode=help] #next{width:min(220px,100%)}
-  #game[data-mode=over] #actions{gap:10px}
-  #game[data-mode=board] #boardList{max-height:min(38vh,320px)}
+  #game[data-mode=board] #next,#game[data-mode=help] #next{width:100%}
+  #game[data-mode=board] #boardList{
+    --room:calc(var(--view-height,100vh) - 434px - var(--safe-top) - var(--safe-bottom));
+    max-height:clamp(96px,var(--room),372px);scroll-snap-type:y proximity}
+  #ranking li{min-height:46px;align-items:center;grid-template-columns:2em minmax(0,1fr) auto;gap:4px;scroll-snap-align:start}
+  #ranking li b:nth-child(2){text-overflow:ellipsis;overflow:hidden}
+  #boardInfo,#myRank{margin:16px auto}
+  #rules p{font-size:clamp(15px,4vw,18px)}
+  #rules{gap:clamp(16px,2.8vh,26px)}
 }
+@media(max-aspect-ratio:24/25),(max-height:520px){
+  #ghostChoice{min-height:48px;justify-content:space-between;flex-direction:row-reverse;gap:9px;padding:0 12px;background:#083957;border-radius:6px;font-size:clamp(14px,3.9vw,17px)}
+  #ghostEnabled{appearance:none;position:relative;background:#07233b;border:2px solid #4384a3;border-radius:16px;width:46px;height:27px;margin:0;flex:none}
+  #ghostEnabled:checked{background:#0a9d9f;border-color:#56f8ea}
+  #ghostEnabled:before{content:"";position:absolute;left:3px;top:3px;width:17px;height:17px;border-radius:50%;background:white}
+  #ghostEnabled:checked:before{transform:translateX(19px)}
+}
+@media(max-aspect-ratio:24/25) and (max-height:665px){
+  #panel,#game[data-mode=board] #panel,#game[data-mode=over] #panel{gap:14px;padding-block:20px}
+  #game[data-mode=over] #resultBest canvas{margin:11px auto 14px}
+  #game[data-mode=over] .breakdown{padding:12px 0}
+  #riderLine{margin-top:4px}
+  #rules p{font-size:14px;gap:10px}
+  #rules canvas{width:28px}
+  #rules{gap:12px}
+  #boardInfo,#myRank{margin:10px auto}
+  #game[data-mode=board] #boardList{--room:calc(var(--view-height,100vh) - 366px - var(--safe-top) - var(--safe-bottom))}
+}
+@supports(height:round(down,100px,46px)){
+  @media(max-aspect-ratio:24/25){
+    #game[data-mode=board] #boardList{max-height:clamp(96px,calc(round(down,var(--room),46px) + 4px),372px)}
+  }
+}
+@media(pointer:coarse){#rules .keys{display:none}}
 @media(max-height:720px){
   #coach{top:max(4%,calc(env(safe-area-inset-top) + 6px))}
   .coachBody{padding:7px 14px 9px}
@@ -234,7 +310,48 @@ h2 canvas{height:clamp(18px,5.4vw,27px)}
 @media(max-height:520px) and (min-width:501px){
   #coach,#coach[data-step="0"]{width:min(380px,46vw)}
   #game[data-mode=over] .breakdown{max-width:none;width:100%}
-  #speed{bottom:8px}
+  #game{--box:clamp(46px,12vh,54px);--gap:clamp(10px,3.5vh,18px)}
+  #game:is([data-mode=over],[data-mode=pause],[data-mode=board],[data-mode=help]) :is(header,#title,#start){visibility:hidden}
+  #speed{bottom:max(10px,env(safe-area-inset-bottom))}
+  #shade{padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}
+  #game[data-mode=board] #panel,#game[data-mode=over] #panel{
+    width:min(100%,720px);padding:16px clamp(18px,3vw,32px) 20px;gap:clamp(9px,3.3vh,16px)}
+  #standings{display:grid;grid-template-columns:1fr 1fr;gap:8px 20px;align-items:center}
+  #boardInfo{grid-column:1;grid-row:1;align-self:start;margin:0}
+  #game[data-mode=board] #boardList{grid-column:1;grid-row:1/4;align-self:stretch;margin-top:26px;min-height:70px;max-height:clamp(90px,calc(100vh - 213px),195px)}
+  #ranking li{font-size:14px;padding:10px 4px;grid-template-columns:1.8em minmax(0,1fr) auto;gap:4px}
+  #ranking li b:nth-child(2){overflow:hidden;text-overflow:ellipsis}
+  #editBoard,#myRank,#ghostChoice{grid-column:2;margin:0}
+  #editBoard{grid-row:1}
+  #ghostChoice{min-height:44px;margin:0;font-size:14px}
+  #riderForm{gap:6px;font-size:14px}
+  #setRider{padding-inline:10px}
+  #game[data-mode=over] #actions #next,#game[data-mode=board] #actions #next{--btn:48px;min-width:168px}
+  #game[data-mode=over] #actions #home{width:48px;height:48px}
+  #game[data-mode=over] #results{gap:5px 20px}
+  #game[data-mode=over] #riderLine{grid-row:2/4}
+  #game[data-mode=over] #riderLine:has(+ #editAfter:not([hidden])){grid-row:2}
+  #game[data-mode=over] #resultLinks .ranks{min-width:0;flex:1;padding-inline:6px}
+  #game[data-mode=over] .breakdown small{font-size:13px;white-space:nowrap}
+  #game[data-mode=over] #panel:has(#editAfter:not([hidden])){gap:6px;padding-block:12px}
+  #game[data-mode=over] #results:has(#editAfter:not([hidden])) #resultLinks{display:none}
+  #start{top:73%;gap:clamp(12px,3.5vh,18px)}
+  #play,#leaderboard{min-width:clamp(186px,26vw,252px)}
+  #leaderboard{height:clamp(46px,13vh,58px)}
+  #play{--btn:clamp(48px,14vh,68px)}
+  #sound,#options{min-width:46px}
+}
+@media(max-height:520px) and (max-width:700px) and (min-width:501px){
+  #start{left:54%}
+  #ghostChoice{padding-inline:7px;font-size:13px}
+}
+@media(max-width:365px),(max-width:700px) and (max-height:520px){
+  #riderForm label{position:absolute;clip-path:inset(100%)}
+  #riderForm{gap:10px}
+  #riderName{max-width:none}
+}
+@media(max-width:365px){
+  #record.longScore [data-text]{display:none}
 }
 @media(max-width:500px) and (max-height:520px){
   #rules{grid-template-columns:1fr}
@@ -264,13 +381,16 @@ h2 canvas{height:clamp(18px,5.4vw,27px)}
   </header>
   <div id="start">
     <button class="action" id="play" aria-label="Play"><canvas data-icon="play"></canvas><span data-text="PLAY"></span></button>
-    <button class="slab ranks" id="leaderboard" aria-label="Leaderboard"><canvas data-icon="cup"></canvas><span data-text="LEADERBOARD"></span></button>
+    <button class="slab ranks" id="leaderboard" aria-label="Leaderboard"><span class="rankTitle"><canvas data-icon="cup"></canvas><span data-text="LEADERBOARD"></span></span></button>
   </div>
   <div id="notice" hidden><span></span></div>
   <div id="speed" hidden>
     <div class="readout"><span id="knots">19</span> KT <b id="factor">1×</b></div>
     <div id="speedTrack"><i></i></div>
   </div>
+  <button id="ridePad" class="slab" aria-label="Hold to carve" hidden>
+    <canvas id="padIcon" data-icon="wave"></canvas><span id="padLabel"></span>
+  </button>
   <aside id="coach" hidden aria-live="polite">
     <div class="coachBody">
       <div class="guideLine"><span id="step"></span><button id="skipLesson">Skip</button></div>
@@ -282,10 +402,10 @@ h2 canvas{height:clamp(18px,5.4vw,27px)}
     <section id="panel" class="slab" role="dialog" aria-modal="true" aria-labelledby="caption">
       <h2 id="caption"></h2>
       <div id="rules">
-        <p><canvas data-icon="tap"></canvas><span><b>Tap, click or press Space</b> to jump. Hold to carve, then release on a gold crest for big air and a combo.</span></p>
-        <p><canvas data-icon="flip"></canvas><span><b>Tap in the air</b> to flip over a hazard. Hold to dive onto the downhill face for a clean landing.</span></p>
-        <p><canvas data-icon="coin"></canvas><span>Hit <b>24 knots for 2× points</b>. Gold rings add speed. Collect six coins or rings for turbo and up to 3× points.</span></p>
-        <p><canvas data-icon="fish"></canvas><span>Dodge <b>reefs and pufferfish</b>. Each hit costs a heart and resets your combo and turbo meter.</span></p>
+        <p><canvas data-icon="tap"></canvas><span><b>Tap anywhere<span class="keys"> or press Space</span> to jump.</b> Hold to carve, then release at the gold crest for big air.</span></p>
+        <p><canvas data-icon="flip"></canvas><span><b>Tap in the air to flip.</b> Hold to dive onto a downhill slope for a clean landing.</span></p>
+        <p><canvas data-icon="coin"></canvas><span><b>24 knots doubles your points.</b> Hit rings for speed. Six coins or rings trigger turbo for up to 3× points.</span></p>
+        <p><canvas data-icon="fish"></canvas><span><b>Avoid rocks and pufferfish.</b> A hit costs a heart and resets your combo and charge.</span></p>
         <a id="sourceCode" href="https://github.com/kr4chinin/wave-rush" target="_blank" rel="noopener noreferrer">Source code on GitHub ↗</a>
       </div>
       <div id="results" hidden>
@@ -296,8 +416,11 @@ h2 canvas{height:clamp(18px,5.4vw,27px)}
           <div><canvas data-icon="flip"></canvas><b id="flips"></b><small>Flips</small></div>
           <div><canvas data-icon="bolt"></canvas><b id="maxKnots"></b><small>Top speed</small></div>
         </div>
-        <p id="saved" role="status"></p>
-        <div id="editAfter"></div>
+        <div id="riderLine">
+          <p id="saved" role="status"></p>
+          <button id="editName" aria-label="Edit rider name" aria-controls="editAfter" aria-expanded="false">Edit</button>
+        </div>
+        <div id="editAfter" hidden></div>
         <p id="gap"></p>
         <div id="resultLinks">
           <button class="slab ranks" id="viewBoard" aria-label="View leaderboard"><canvas data-icon="cup"></canvas><span data-text="RANKS"></span></button>
@@ -308,7 +431,7 @@ h2 canvas{height:clamp(18px,5.4vw,27px)}
       <div id="standings" hidden>
         <div id="editBoard"><form id="riderForm">
           <label for="riderName">Rider</label>
-          <input id="riderName" required minlength="2" maxlength="12" pattern="[A-Za-z0-9_]{2,12}" title="2 to 12 letters, digits or underscores" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+          <input id="riderName" required minlength="2" maxlength="12" pattern="[A-Za-z0-9_]{2,12}" title="2 to 12 letters, digits or underscores" placeholder="Rider name" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done">
           <button type="submit" id="setRider">Save</button>
         </form></div>
         <div id="boardInfo" role="status"></div>
@@ -780,6 +903,39 @@ class Run {
   }
 }
 
+// Work in CSS pixels. Reserve space for controls before fitting the illustration.
+function phoneLayout(w,h,insetTop=0,insetBottom=0){
+  const limit=(x,lo,hi)=>Math.min(hi,Math.max(lo,x));
+  const edge=Math.round(limit(w*.05,14,28));
+  const top=Math.max(edge,insetTop+8);
+  const box=Math.round(limit(w*.132,48,60));
+  const usable=h-insetTop-insetBottom;
+  const foot=Math.max(Math.round(usable*.053),insetBottom+14);
+  const play=Math.round(limit(usable*.098,58,84));
+  const ranks=Math.round(limit(usable*.094,64,82));
+  const gap=Math.round(limit(usable*.02,12,20));
+  const firstButton=h-foot-play-ranks-gap;
+  const headerEnd=top+box;
+  const space=Math.max(1,firstButton-headerEnd);
+  const logoWidth=Math.min(w*.84,space*.79);
+  const logoHeight=logoWidth*.536;
+  const heroWidth=Math.min(w*.56,space*.436);
+  const spare=Math.max(0,space-logoHeight-heroWidth*.72);
+  const logoY=headerEnd+spare*.29+logoHeight/2;
+  const heroY=firstButton-spare*.29-heroWidth*.09;
+  const padHeight=Math.round(limit(usable*.088,60,78));
+  const padBottom=Math.max(Math.round(usable*.04),insetBottom+12);
+  // The rider's head at full height is about .69 field units above the baseline.
+  // Leave a separate strip between the trough and the controls for trick callouts.
+  const waterTop=headerEnd+84;
+  const waterBottom=h-padHeight-padBottom-48;
+  const target=insetTop+usable*.67;
+  const field=Math.max(1,Math.min(w*1.23,(waterBottom-waterTop)/.8,(target-waterTop)/.69));
+  const baseline=Math.min(target,waterBottom-field*.11);
+  return {top,edge,box,foot,play,ranks,gap,logoWidth,logoY,heroWidth,heroY,
+    padBottom,padHeight,field,baseline};
+}
+
 const sea=$('sea'), g=sea.getContext('2d',{alpha:false});
 const world=canvas(2,2), back=world.getContext('2d',{alpha:false});
 const images={}, reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -787,8 +943,8 @@ const crestLayer=canvas(1,1);
 const {sin,cos,round,abs}=Math;
 let W=0,H=0,A=0,narrow=false,px=1,sunX=0,horizon=0,heroX=0,heroY=0,heroWidth=0;
 let playerX=0, unit=0,board=0;
-let field=0;
-const surfY=v=>.722*H+(v-.722)*field;
+let field=0,baseline=0;
+const surfY=v=>baseline+(v-.722)*field;
 let redraw=true;
 const pools=Array.from({length:250},(_,i)=>({
   u:(.1733*i+.17)%1,v:(.62811*i+.365)%1,
@@ -798,18 +954,28 @@ function resizeScene(){
   redraw=true;
   const w=$('game').clientWidth,h=$('game').clientHeight;
   if(!w||!h)return;
-  A=w/h;narrow=A<.96;
+  A=w/h;narrow=A<=.96;
+  const style=getComputedStyle($('game'));
+  const mob=narrow?phoneLayout(w,h,parseFloat(style.getPropertyValue('--safe-top'))||0,
+    parseFloat(style.getPropertyValue('--safe-bottom'))||0):null;
+  if(mob){
+    for(const key of ['top','edge','box','foot','play','ranks','gap','padBottom','padHeight']){
+      $('game').style.setProperty('--mob-'+key,mob[key]+'px');
+    }
+  }
+  const holder=$(mob?'leaderboard':'records');
+  if($('leader').parentNode!==holder)holder.append($('leader'));
   H=clamp(round(h*Math.min(1.35,devicePixelRatio||1)),430,narrow?960:750);
   W=round(H*A);px=Math.max(1,round(Math.min(H/396,W/242)));
   sea.width=world.width=W;sea.height=world.height=H;
   g.imageSmoothingEnabled=false;
   // Keep the sun and the island in view as the aspect ratio changes.
   const sceneW=Math.max(W,H*clamp(A*1.07,narrow?.955:1.34,1.61));
-  const sceneH=clamp(sceneW/1.777,(narrow?.60:.963)*H,1.09*H);
+  const sceneH=narrow?sceneW*images.ocean.height/images.ocean.width:clamp(sceneW/1.777,.963*H,1.09*H);
   sunX=round(W*(narrow?.704:.734));
   const left=Math.min(0,round(sunX-.723*sceneW));
   sunX=round(left+.723*sceneW);
-  horizon=round(H*(narrow?.593:.656));
+  horizon=round(H*(mob?mob.heroY/h-.035:.656));
   const top=round(horizon-.683*sceneH);
   const grad=back.createLinearGradient(0,0,0,Math.max(20,top));
   grad.addColorStop(0,'#0343af');grad.addColorStop(1,'#075dec');
@@ -834,16 +1000,17 @@ function resizeScene(){
   lip.globalCompositeOperation='destination-in';lip.fillStyle=falloff;
   lip.fillRect(0,0,crestLayer.width,crestLayer.height);
   // Leave room for the HUD above the highest flip, including on short phones.
-  field=narrow?clamp(W*1.45,H*.62,H*.78):H;
-  playerX=round(W*(narrow?.19:.213));
-  unit=W/(narrow?3:clamp(2.85+A*.48,3.27,4));
-  board=round(Math.min(W*.215,field*.157));
-  const titleW=Math.min(w*(narrow?.875:.646),h*(narrow?.504:.805));
-  const titleY=narrow?clamp(h*.13+titleW*.267,.247*h,.267*h):.302*h;
+  field=mob?mob.field*H/h:H;
+  baseline=mob?mob.baseline*H/h:.722*H;
+  playerX=round(W*(narrow?.20:.213));
+  unit=W/(narrow?2.82:clamp(2.85+A*.48,3.27,4));
+  board=round(narrow?Math.min(W*.215,H*.123,field*.19):Math.min(W*.215,field*.157));
+  const titleW=mob?mob.logoWidth:Math.min(w*.646,h*.805);
+  const titleY=mob?mob.logoY:.302*h;
   $('title').style.cssText='width:'+titleW+'px;left:'+(narrow?'50%':'50.6%')+';top:'+round(titleY)+'px';
-  heroX=round(W*(narrow?.369:clamp(.223-(1.545-A)*.16,.164,.258)));
-  heroWidth=round(Math.min(H*(narrow?.284:.344),W*(narrow?.535:.245)));
-  heroY=round(H*(narrow?.625:.795));
+  heroX=round(W*(narrow?.38:clamp(.223-(1.545-A)*.16,.164,.258)));
+  heroWidth=round(mob?mob.heroWidth*W/w:Math.min(H*.344,W*.245));
+  heroY=round(mob?mob.heroY*H/h:H*.795);
 }
 function sprite(img,x,y,w,h=w*img.height/img.width){
   g.drawImage(img,round(x-w/2),round(y-h/2),round(w),round(h));
@@ -931,8 +1098,9 @@ function wake(x,y,s,t,a=0){
 function menuArt(t){
   sky(t,true);
   const breathe=sin(t*1.95),shift=sin(t*.83);
-  const wh=H*(narrow?.398:.774),ww=narrow?Math.min(W*1.07,H*.66):Math.max(wh*1.31,W*.673);
-  const wx=round(heroX-.491*ww+shift*px*3),wy=round(heroY-.694*wh+breathe*px*2.6);
+  const wh=narrow?heroWidth*1.32:H*.774;
+  const ww=narrow?wh*images.wave.width/images.wave.height:Math.max(wh*1.31,W*.673);
+  const wx=Math.min(-px,round(heroX-.491*ww+shift*px*3)),wy=round(heroY-.694*wh+breathe*px*2.6);
   // A reflected strip continues the waterline at the right of the breaking wave.
   g.drawImage(images.wave,wx,wy,round(ww),round(wh));
   if(wx+ww<W){
@@ -1015,7 +1183,7 @@ function drawRock(x,y,height,t){
 }
 function rollingCrest(run,t){
   const w=crestLayer.width,h=crestLayer.height;
-  const x=round(playerX-w*.48-board*.37+px*2*sin(t*2.48));
+  const x=Math.min(0,round(playerX-w*.48-board*.37+px*2*sin(t*2.48)));
   const y=round(surfY(swell(run.x-.29))-h*.65+px*2*sin(t*3.6));
   g.drawImage(crestLayer,x,y);
   for(let i=0;i<47;i++){
@@ -1066,6 +1234,8 @@ function waveMarkers(run,t){
   }
 }
 function runArt(run,t){
+  // Zoom out progressively at speed so the next crest stays in sight.
+  if(narrow)unit=W/(reduced?3.08:2.82+run.glide*.31+Math.min(1,run.time/90)*.04);
   sky(t,false);
   seaLife(run,t);
   rollingCrest(run,t);
@@ -1113,7 +1283,7 @@ function runArt(run,t){
 
 // Thick, shaded pixel hoops read distinctly from the small spinning coins.
 function drawRing(x,y,fast,t){
-  const step=Math.max(1,round(Math.min(board*.055,unit*.034)));
+  const step=Math.max(1,round(narrow?Math.min(field*.0074,W*.0081):Math.min(board*.055,unit*.034)));
   const phase=t*3.5;
   for(let i=-8;i<=8;i++)for(let j=-8;j<=8;j++){
     const r=i*i+j*j;
@@ -1227,6 +1397,8 @@ function renderRanks(data,scope){
 }
 function renderLeader(){
   const lead=latest?.top[0];
+  $('record').classList.toggle('longScore',profile.score>=100000);
+  $('record').setAttribute('aria-label','Best '+number(profile.score)+'. Open leaderboard');
   $('leader').hidden=!lead;
   if(lead)$('leader').textContent='#1 '+lead.name+' '+number(lead.score);
   if(mode==='menu')label($('best'),profile.score,gold,true);
@@ -1234,7 +1406,7 @@ function renderLeader(){
 function renderResult(){
   const rank=latest?.own?.place,ahead=latest?.ahead;
   label($('resultBest'),'BEST '+profile.score,mint);
-  if(rank&&endpoint)$('saved').textContent=profile.name+'  ·  Shared rank #'+rank;
+  if(rank&&endpoint)$('saved').textContent=profile.name+'  ·  Rank #'+rank;
   const gap=ahead?ahead.score+1-latest.own.score:0;
   $('gap').textContent=ahead?number(gap)+(gap===1?' point':' points')+' to pass '+ahead.name:
     rank===1&&endpoint?'You lead the pack!':'';
@@ -1262,6 +1434,7 @@ function editRider(){
   if(mode==='board')renderRanks(latest||deviceBoard(),'Rider saved · '+profile.name);
   if(mode==='over')renderResult();
   renderLeader();sound.fx('button');
+  return true;
 }
 async function loadGhost(){
   const lead=latest?.top[0];
@@ -1396,7 +1569,7 @@ function startLesson(){
   for(let i=0;i<76;i++)run.update();
   run.score=0;run.charge=0;
   control=null;notice=0;particles=[];rivals=[];
-  screen('play');teach(0);
+  teach(0);screen('play');
 }
 function lessonInput(action){
   if(action===2){startLesson();return}
@@ -1441,7 +1614,21 @@ function setAudioIcon(){
   icon($('sound').firstElementChild,sound.enabled?'on':'off');
   $('sound').setAttribute('aria-label',sound.enabled?'Mute':'Unmute');
 }
+function updatePad(){
+  if(!narrow||lesson)return;
+  const pad=$('ridePad');
+  const text=run.ready?'Release!':run.down?(run.held?'Carving':'Hold to carve'):
+    run.held&&run.time-run.startPress>=AIR_TAP?'Diving':run.stunt?'Hold to dive':'Tap to flip';
+  pad.classList.toggle('pressed',run.held);
+  if(pad.getAttribute('aria-label')===text&&$('padLabel').firstChild)return;
+  pad.setAttribute('aria-label',text);
+  pad.classList.toggle('launch',run.ready);
+  $('padIcon').hidden=text.length>9;
+  icon($('padIcon'),run.ready?'bolt':run.down?'wave':run.held||run.stunt?'tap':'flip');
+  label($('padLabel'),text.toUpperCase(),run.ready?ink:paper,true);
+}
 function updateHUD(){
+  updatePad();
   const knots=run.knots;
   if($('speed').dataset.knots!==String(knots)||$('factor').textContent!==run.multiplier+'×'){
     $('speed').dataset.knots=knots;
@@ -1487,6 +1674,7 @@ function screen(next){
   for(const key of ['start','title','records'])$(key).hidden=!backdrop;
   $('stats').hidden=$('charge').hidden=backdrop;
   $('speed').hidden=mode!=='play';
+  $('ridePad').hidden=mode!=='play'||!!lesson;
   $('coach').hidden=!lesson||mode!=='play';
   $('shade').hidden=!dialog;
   $('notice').hidden=mode!=='play'||notice<=0;
@@ -1496,6 +1684,8 @@ function screen(next){
   document.querySelector('header').inert=dialog;
   if(backdrop){label($('best'),profile.score,gold,true);renderLeader()}
   if(dialog){
+    fitDialog();
+    $('shade').scrollTop=0;
     $('results').hidden=!over;
     $('standings').hidden=!boardOpen;
     $('rules').hidden=over||boardOpen;
@@ -1505,6 +1695,7 @@ function screen(next){
     label($('nextLabel'),action,ink,true);
     $('next').setAttribute('aria-label',action);
     if(boardOpen||over){
+      setEditing(false);
       $(over?'editAfter':'editBoard').append($('riderForm'));
       $('riderName').value=profile.name;
       $('shareCopy').hidden=true;
@@ -1604,7 +1795,21 @@ $('options').onclick=()=>{
 $('viewBoard').onclick=$('record').onclick=$('leaderboard').onclick=()=>{
   fromBoard=mode;sound.unlock();sound.fx('button');screen('board');
 };
-$('riderForm').onsubmit=e=>{e.preventDefault();editRider()};
+function setEditing(editing){
+  $('editAfter').hidden=!editing;
+  $('editName').setAttribute('aria-expanded',String(editing));
+  $('editName').textContent=editing?'Cancel':'Edit';
+  $('editName').setAttribute('aria-label',editing?'Cancel edit':'Edit rider name');
+  if(editing){
+    $('riderName').value=profile.name;
+    $('riderName').focus();$('riderName').select();
+  }
+}
+$('editName').onclick=()=>setEditing($('editAfter').hidden);
+$('riderForm').onsubmit=e=>{
+  e.preventDefault();
+  if(editRider()&&mode==='over')setEditing(false);
+};
 $('ghostChoice').hidden=!endpoint;
 $('ghostEnabled').checked=store.get('ghost')==='1';
 $('ghostEnabled').onchange=()=>{store.set('ghost',$('ghostEnabled').checked?'1':'0');loadGhost()};
@@ -1617,10 +1822,19 @@ function fitDialog(){
   if(!viewport)return;
   $('shade').style.setProperty('--view-height',viewport.height+'px');
   $('shade').style.setProperty('--view-top',viewport.offsetTop+'px');
+  if(document.activeElement===$('riderName')){
+    requestAnimationFrame(()=>{
+      if(document.activeElement===$('riderName'))$('riderForm').scrollIntoView({block:'nearest'});
+    });
+  }
 }
 window.visualViewport?.addEventListener('resize',fitDialog);
 window.visualViewport?.addEventListener('scroll',fitDialog);
 $('play').onclick=$('next').onclick=advance;
+$('ridePad').onclick=e=>{
+  // Assistive clicks can arrive without a preceding pointer or key event.
+  if(e.detail===0&&mode==='play'&&!lesson&&control===null){input(0);input(1)}
+};
 function goHome(){
   lesson=null;run=null;screen('menu');sound.unlock();sound.fx('button');
 }
@@ -1633,7 +1847,7 @@ window.addEventListener('keydown',e=>{
   if(e.metaKey||e.ctrlKey||e.altKey||mode==='loading')return;
   if(e.key==='Enter'&&e.target.closest('a'))return;
   if(e.target.matches('input')){
-    if(e.code==='Escape')e.target.blur();
+    if(e.code==='Escape'){e.target.blur();if(mode==='over')setEditing(false)}
     return;
   }
   if(e.repeat){if(keys.includes(e.code))e.preventDefault();return}
@@ -1653,7 +1867,7 @@ window.addEventListener('keyup',e=>{
   if(control===e.code){control=null;input(1)}
 });
 $('game').addEventListener('pointerdown',e=>{
-  if(!e.isPrimary||e.button!==0||e.target.closest('button,#shade')||control!==null)return;
+  if(!e.isPrimary||e.button!==0||e.target.closest('button:not(#ridePad),#shade')||control!==null)return;
   if(mode!=='menu'&&mode!=='play')return;
   e.preventDefault();
   if(mode==='menu'){
@@ -1730,7 +1944,8 @@ Promise.all(Object.entries(artwork).map(([name,url])=>new Promise((resolve,rejec
 }))).then(()=>{
   setAudioIcon();resizeScene();screen('menu');menuArt(0);
   if(endpoint)syncBoard();
-  window.addEventListener('resize',resizeScene);
+  if(window.ResizeObserver)new ResizeObserver(resizeScene).observe($('game'));
+  else window.addEventListener('resize',resizeScene);
   $('game').classList.add('ready');requestAnimationFrame(frame);
 }).catch(()=>{
   document.body.textContent='Could not load Wave Rush. Reopen the game in your browser.';

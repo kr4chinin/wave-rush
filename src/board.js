@@ -46,6 +46,8 @@ function renderRanks(data,scope){
 }
 function renderLeader(){
   const lead=latest?.top[0];
+  $('record').classList.toggle('longScore',profile.score>=100000);
+  $('record').setAttribute('aria-label','Best '+number(profile.score)+'. Open leaderboard');
   $('leader').hidden=!lead;
   if(lead)$('leader').textContent='#1 '+lead.name+' '+number(lead.score);
   if(mode==='menu')label($('best'),profile.score,gold,true);
@@ -53,7 +55,7 @@ function renderLeader(){
 function renderResult(){
   const rank=latest?.own?.place,ahead=latest?.ahead;
   label($('resultBest'),'BEST '+profile.score,mint);
-  if(rank&&endpoint)$('saved').textContent=profile.name+'  ·  Shared rank #'+rank;
+  if(rank&&endpoint)$('saved').textContent=profile.name+'  ·  Rank #'+rank;
   const gap=ahead?ahead.score+1-latest.own.score:0;
   $('gap').textContent=ahead?number(gap)+(gap===1?' point':' points')+' to pass '+ahead.name:
     rank===1&&endpoint?'You lead the pack!':'';
@@ -81,6 +83,7 @@ function editRider(){
   if(mode==='board')renderRanks(latest||deviceBoard(),'Rider saved · '+profile.name);
   if(mode==='over')renderResult();
   renderLeader();sound.fx('button');
+  return true;
 }
 async function loadGhost(){
   const lead=latest?.top[0];
