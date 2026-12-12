@@ -1,0 +1,42 @@
+name: Archive Wave Rush standings
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '37 18 * * *'
+permissions:
+  contents: write
+concurrency:
+  group: standings-archive
+  cancel-in-progress: false
+jobs:
+  archive:
+    if: github.event.repository.private && vars.STANDINGS_URL != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Archive the leaderboard when the rankings change
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STANDINGS_URL: ${{ vars.STANDINGS_URL }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fsS --proto '=https' --connect-timeout 8 --max-time 25 \
+            "$STANDINGS_URL" > live.json
+          jq -e '.top | type == "array" and length <= 10 and
+            all(.[]; (.name | test("^[a-zA-Z0-9_]{2,12}$")) and (.score | type == "number"))' live.json >/dev/null
+          jq '{top: [.top[] | {name, score}]}' live.json > new.json
+          api="repos/$GITHUB_REPOSITORY"
+          sha=$(gh api "$api/git/trees/rankings" --jq '.tree[] | select(.path=="standings.json") | .sha')
+          args=()
+          if [[ -n "$sha" ]]; then
+            gh api "$api/contents/standings.json?ref=rankings" --jq .content | base64 --decode > old.json
+            if cmp -s old.json new.json; then
+              echo 'Standings unchanged.'
+              exit 0
+            fi
+            args=(-f "sha=$sha")
+          fi
+          gh api --method PUT "$api/contents/standings.json" -f branch=rankings \
+            -f message="Update Wave Rush standings" -f "content=$(base64 -w 0 new.json)" \
+            "${args[@]}" --jq .commit.html_url

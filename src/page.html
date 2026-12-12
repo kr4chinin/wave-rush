@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- LICENSE -->
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0756ad">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Wave Rush | Surf Arcade</title>
+<meta name="description" content="Carve the swell, hit the gold crest and beat your friends in Wave Rush. Play in your browser.">
+<meta property="og:title" content="Wave Rush · Beat my wave!">
+<meta property="og:description" content="A one-touch surf arcade with a shared leaderboard. How long can you ride?">
+<meta property="og:image" content="https://wave-rush.pages.dev/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A pixel surfer on a gold board riding a breaking wave in Wave Rush">
+<meta name="twitter:card" content="summary_large_image">
+<style>/* STYLE */</style>
+</head>
+<body>
+<main id="game" aria-label="Wave Rush surf arcade">
+  <canvas id="sea" aria-hidden="true"></canvas>
+  <h1 id="title" aria-label="Wave Rush"><canvas id="logo"></canvas></h1>
+  <header>
+    <div id="records"><button id="record" class="slab" aria-label="Personal best and leaderboard">
+      <canvas data-icon="cup"></canvas><span data-text="BEST"></span><strong id="best"></strong>
+    </button><span id="leader" class="tag" hidden></span></div>
+    <div id="stats" hidden>
+      <div class="slab" id="points"><canvas data-icon="coin"></canvas><strong id="score"></strong><b id="combo" hidden></b></div>
+      <div id="hearts"><canvas data-icon="heart"></canvas><canvas data-icon="heart"></canvas><canvas data-icon="heart"></canvas></div>
+      <span id="rival" class="tag" hidden></span>
+    </div>
+    <div id="charge" hidden><canvas data-icon="bolt"></canvas><div id="meter"></div></div>
+    <div class="right">
+      <button id="sound" class="slab square" aria-label="Mute"><canvas data-icon="on"></canvas></button>
+      <button id="options" class="slab square" aria-label="How to play"><canvas data-icon="help"></canvas></button>
+    </div>
+  </header>
+  <div id="start">
+    <button class="action" id="play" aria-label="Play"><canvas data-icon="play"></canvas><span data-text="PLAY"></span></button>
+    <button class="slab ranks" id="leaderboard" aria-label="Leaderboard"><canvas data-icon="cup"></canvas><span data-text="LEADERBOARD"></span></button>
+  </div>
+  <div id="notice" hidden><span></span></div>
+  <div id="speed" hidden>
+    <div class="readout"><span id="knots">19</span> KT <b id="factor">1×</b></div>
+    <div id="speedTrack"><i></i></div>
+  </div>
+  <aside id="coach" hidden aria-live="polite">
+    <div class="coachBody">
+      <div class="guideLine"><span id="step"></span><button id="skipLesson">Skip</button></div>
+      <div class="guideTitle"><canvas id="gesture" data-icon="tap"></canvas><strong id="instruction"></strong></div>
+      <p id="explain"></p>
+    </div>
+  </aside>
+  <div id="shade" hidden>
+    <section id="panel" class="slab" role="dialog" aria-modal="true" aria-labelledby="caption">
+      <h2 id="caption"></h2>
+      <div id="rules">
+        <p><canvas data-icon="tap"></canvas><span><b>Tap, click or press Space</b> to jump. Hold to carve, then release on a gold crest for big air and a combo.</span></p>
+        <p><canvas data-icon="flip"></canvas><span><b>Tap in the air</b> to flip over a hazard. Hold to dive onto the downhill face for a clean landing.</span></p>
+        <p><canvas data-icon="coin"></canvas><span>Hit <b>24 knots for 2× points</b>. Gold rings add speed. Collect six coins or rings for turbo and up to 3× points.</span></p>
+        <p><canvas data-icon="fish"></canvas><span>Dodge <b>reefs and pufferfish</b>. Each hit costs a heart and resets your combo and turbo meter.</span></p>
+        <a id="sourceCode" href="https://github.com/kr4chinin/wave-rush" target="_blank" rel="noopener noreferrer">Source code on GitHub ↗</a>
+      </div>
+      <div id="results" hidden>
+        <strong id="total"></strong>
+        <div id="resultBest"></div>
+        <div class="breakdown">
+          <div><canvas data-icon="wave"></canvas><b id="crests"></b><small>Crests</small></div>
+          <div><canvas data-icon="flip"></canvas><b id="flips"></b><small>Flips</small></div>
+          <div><canvas data-icon="bolt"></canvas><b id="maxKnots"></b><small>Top speed</small></div>
+        </div>
+        <p id="saved" role="status"></p>
+        <div id="editAfter"></div>
+        <p id="gap"></p>
+        <div id="resultLinks">
+          <button class="slab ranks" id="viewBoard" aria-label="View leaderboard"><canvas data-icon="cup"></canvas><span data-text="RANKS"></span></button>
+          <button class="slab ranks" id="share" aria-label="Share score"><span data-text="SHARE"></span></button>
+        </div>
+        <input id="shareCopy" hidden readonly aria-label="Copy this challenge">
+      </div>
+      <div id="standings" hidden>
+        <div id="editBoard"><form id="riderForm">
+          <label for="riderName">Rider</label>
+          <input id="riderName" required minlength="2" maxlength="12" pattern="[A-Za-z0-9_]{2,12}" title="2 to 12 letters, digits or underscores" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+          <button type="submit" id="setRider">Save</button>
+        </form></div>
+        <div id="boardInfo" role="status"></div>
+        <div id="boardList" tabindex="0"><ol id="ranking"></ol><p id="noRides">No scores yet. Catch the first wave!</p></div>
+        <div id="myRank"></div>
+        <label id="ghostChoice"><input id="ghostEnabled" type="checkbox"> Race the #1 ghost</label>
+      </div>
+      <div id="actions">
+        <button class="slab square" id="home" aria-label="Home"><canvas data-icon="home"></canvas></button>
+        <button class="action" id="next"><canvas data-icon="play"></canvas><span id="nextLabel"></span></button>
+      </div>
+    </section>
+  </div>
+  <output id="live" aria-live="polite"></output>
+</main>
+<script>/* GAME */</script>
+</body>
+</html>

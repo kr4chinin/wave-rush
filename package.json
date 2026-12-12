@@ -1,0 +1,12 @@
+{
+  "name":"wave-rush",
+  "description":"One-touch surf arcade with a replay-verified leaderboard",
+  "version":"1.0.0",
+  "license":"MIT",
+  "repository":"github:kr4chinin/wave-rush",
+  "homepage":"https://wave-rush.pages.dev/",
+  "private":true,
+  "type":"module",
+  "engines":{"node":">=24"},
+  "scripts":{"build":"node build.mjs","start":"node server.mjs","test":"node build.mjs && node --test test.mjs"}
+}
